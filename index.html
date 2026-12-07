@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depa Review Arcade</title>
+<style>
+:root{color-scheme:light;--bg:#fbf7f1;--card:#fff;--ink:#1d1b26;--muted:#6b6878;--line:#ece6dc;--good:#1f9d55;--goodbg:#e6f6ec;--bad:#d93b3b;--badbg:#fdeaea;--gold:#f2a900;--accent:#5b4bdb;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:18px 18px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#ff7a59,#5b4bdb);display:grid;place-items:center;font-size:22px;box-shadow:0 4px 14px rgba(91,75,219,.25)}
+.brand h1{font-size:20px;margin:0;letter-spacing:-.3px}
+.brand small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.lvlbar{width:70px;height:6px;background:#eee;border-radius:9px;overflow:hidden}
+.lvlbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ff7a59)}
+.crumbs{font-size:13px;color:var(--muted);margin:4px 0 14px}
+.crumbs a{color:var(--accent);text-decoration:none;cursor:pointer;font-weight:600}
+.hero{background:linear-gradient(135deg,#fff 0%,#fff4e8 100%);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin-bottom:18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hero .mascot{font-size:44px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-4deg)}}
+.hero p{margin:2px 0;color:var(--muted);font-size:14px}
+.hero b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.subj{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-align:left;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.subj:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.07)}
+.subj .em{font-size:30px}
+.subj h3{margin:6px 0 2px;font-size:18px}
+.subj .code{font-size:12px;color:var(--muted)}
+.subj .bar{height:8px;border-radius:9px;background:#f0ece4;margin-top:12px;overflow:hidden}
+.subj .bar i{display:block;height:100%}
+.subj .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+.stripe{position:absolute;left:0;top:0;bottom:0;width:5px}
+.topics{display:flex;flex-direction:column;gap:10px}
+.topic{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topic .num{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.topic .info{flex:1;min-width:180px}
+.topic .info b{font-size:15px}
+.topic .info .sub{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#f3f0ff;color:var(--accent)}
+.badge.hot{background:#fff1e6;color:#d9480f}
+.stars{color:var(--gold);letter-spacing:1px;font-size:14px}
+.btn{border:none;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--accent);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.warn{background:#ff7a59}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.modes{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+/* quiz */
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.progress{flex:1;min-width:160px;height:10px;background:#efe9df;border-radius:9px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#5b4bdb,#ff7a59);transition:width .3s}
+.combo{font-weight:800;font-size:14px;padding:5px 10px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.combo.on{background:#fff1e6;border-color:#ffc9a8;color:#d9480f;animation:pulse .6s}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 8px 30px rgba(30,20,60,.06);position:relative}
+.card.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.card.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.015)}}
+.diff{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.diff.E{background:#e6f6ec;color:#1f7a45}.diff.M{background:#fff6dc;color:#9a6b00}.diff.D{background:#fdeaea;color:#b42323}
+.qtext{font-size:18px;font-weight:600;white-space:pre-line;margin:2px 0 18px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:15px;transition:border-color .12s,background .12s,transform .08s}
+.opt:hover:not(:disabled){border-color:#c9c1ff;background:#faf9ff;transform:translateX(2px)}
+.opt .key{flex:none;width:28px;height:28px;border-radius:8px;background:#f2f0f7;display:grid;place-items:center;font-weight:800;font-size:13px}
+.opt .tag{margin-left:auto;flex:none;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;align-self:center}
+.opt.right{border-color:var(--good);background:var(--goodbg)}
+.opt.right .key{background:var(--good);color:#fff}
+.opt.right .tag{background:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .key{background:var(--bad);color:#fff}
+.opt.wrong .tag{background:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.opt:disabled{cursor:default}
+.verdict{margin-top:16px;border-radius:14px;padding:14px 16px;display:none}
+.verdict.show{display:block;animation:slide .25s}
+@keyframes slide{from{opacity:0;transform:translateY(6px)}}
+.verdict.good{background:var(--goodbg);border:1px solid #b9e6c9}
+.verdict.bad{background:var(--badbg);border:1px solid #f5c2c2}
+.verdict h4{margin:0 0 6px;font-size:16px}
+.verdict .ans{font-size:14px;margin:0 0 8px}
+.verdict .why{font-size:14px;background:rgba(255,255,255,.7);border-radius:10px;padding:10px 12px;white-space:pre-line}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--muted)}
+.xpfloat{position:fixed;font-weight:900;font-size:22px;color:var(--good);pointer-events:none;animation:floatup 1s forwards;z-index:50}
+@keyframes floatup{to{transform:translateY(-60px);opacity:0}}
+/* results */
+.result{text-align:center}
+.result .big{font-size:56px;margin:6px 0}
+.result h2{margin:4px 0}
+.scorering{font-size:40px;font-weight:900}
+.misslist{text-align:left;margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.miss{background:#fff;border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:12px;padding:10px 14px;font-size:14px}
+.miss .q{font-weight:600;white-space:pre-line}
+.miss .you{color:var(--bad);margin-top:4px}
+.miss .ok{color:var(--good);font-weight:700;margin-top:2px}
+.miss .w{color:var(--muted);margin-top:4px;font-size:13px}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d1b26;color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;z-index:70;animation:slide .25s}
+.empty{color:var(--muted);text-align:center;padding:30px}
+.legend{font-size:12px;color:var(--muted);margin-bottom:10px}
+@media (max-width:560px){.qtext{font-size:16px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">🎮</div><div><h1>Depa Review Arcade</h1><small>AFAR · FinMar · ValMet · ManEcon</small></div></div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div id="app"></div>
+</div>
+<script>
+const SUBJECTS=[];
+// Format per question: [difficulty, question, CORRECT, [wrong1, wrong2, wrong3], explanation]
+// The app shuffles the choices, so the correct answer is always listed first here.
+SUBJECTS.push({
+id:'afar', name:'AFAR', code:'AC 3101', full:'Advanced Financial Accounting & Reporting', emoji:'🏗️', color:'#c0392b',
+topics:[
+{t:'Corporate Liquidation', items:3, q:[
+['E','Corporate liquidation primarily involves:','Winding up the company: realizing assets and settling obligations',['Expanding the company\'s operations','Increasing the company\'s capital','Merging with another corporation'],'Liquidation = convert assets to cash → pay liabilities → distribute any remainder to owners.'],
+['E','An asset has an estimated selling price of ₱500,000 and disposal costs of ₱30,000. What is its estimated realizable value?','₱470,000',['₱500,000','₱530,000','₱30,000'],'RV = Selling price − Disposal costs = 500,000 − 30,000 = ₱470,000.'],
+['E','A creditor has a claim of ₱600,000 secured by property with a realizable value of ₱600,000. The claim is:','Fully secured',['Unsecured','Partially secured','Unsecured with priority'],'Collateral ≥ debt → fully secured.'],
+['E','The primary purpose of a Statement of Affairs in liquidation is to:','Estimate the amount that creditors may receive',['Determine future sales','Determine income tax due','Calculate depreciation'],'Statement of Affairs = EXPECTED position. It shows how much each class of creditors can expect to recover.'],
+['E','Insolvency means:','Liabilities exceed assets',['Cash is temporarily insufficient to pay maturing debts','The company has no unsecured creditors','The company has decided to merge'],'Insolvency ≠ illiquidity. Illiquidity is a cash-flow problem; insolvency means total liabilities > total assets.'],
+['M','Inventory has a book value of ₱700,000. It can be sold for ₱550,000, but selling and disposal costs will be ₱40,000. Its estimated realizable value is:','₱510,000',['₱550,000','₱660,000','₱740,000'],'550,000 − 40,000 = ₱510,000. Book value is irrelevant in liquidation.'],
+['M','A debt of ₱900,000 is secured by an asset with a realizable value of ₱650,000. How much of the debt is unsecured?','₱250,000',['₱650,000','₱900,000','₱1,550,000'],'Unsecured deficiency = 900,000 − 650,000 = ₱250,000.'],
+['M','Unsecured creditors have total claims of ₱800,000. Only ₱600,000 is available for them after paying secured and priority claims. The estimated recovery rate is:','75%',['60%','70%','80%'],'600,000 ÷ 800,000 = 75%.'],
+['M','Equipment with a book value of ₱300,000 is sold for ₱240,000 during liquidation. The correct entry is:','Dr Cash 240,000; Dr Loss on Realization 60,000; Cr Equipment 300,000',['Dr Cash 240,000; Cr Equipment 240,000','Dr Equipment 300,000; Cr Cash 240,000; Cr Gain 60,000','Dr Cash 300,000; Cr Equipment 300,000'],'Sold below book value → loss of 60,000. Remove the full book value of the equipment.'],
+['M','A liability of ₱500,000 is settled for ₱430,000 during liquidation. The result is:','₱70,000 gain',['₱70,000 loss','₱430,000 gain','No gain or loss'],'Paying less than the carrying amount = gain on settlement (500,000 − 430,000).'],
+['D','Realizable values: Cash ₱100,000; A/R ₱160,000; Inventory ₱240,000; Land ₱450,000. Total estimated realizable value of assets?','₱950,000',['₱900,000','₱1,000,000','₱1,100,000'],'100 + 160 + 240 + 450 = ₱950,000.'],
+['D','A mortgage liability of ₱700,000 is secured by land with a realizable value of ₱500,000. Which is correct?','₱500,000 is secured and ₱200,000 is unsecured',['The entire ₱700,000 is fully secured','The entire ₱700,000 is unsecured','The creditor receives nothing'],'Partially secured: the collateral covers 500,000; the 200,000 deficiency joins the unsecured creditors.'],
+['D','Inventory with a book value of ₱600,000 has an estimated selling price of ₱500,000 and disposal costs of ₱20,000. The accountant reports ₱600,000 in the Statement of Affairs. Best evaluation?','Incorrect; realizable value should be ₱480,000',['Correct; book value is always used','Correct; liquidation uses historical cost','Incorrect; realizable value should be ₱520,000'],'The Statement of Affairs uses realizable values: 500,000 − 20,000 = ₱480,000.'],
+['D','Free assets after paying fully secured and priority claims: ₱360,000. Unsecured nonpriority claims, including deficiencies of partially secured creditors: ₱480,000. A partially secured creditor is owed ₱300,000, secured by collateral realizable at ₱200,000. How much will this creditor receive?','₱275,000',['₱200,000','₱300,000','₱225,000'],'Recovery rate = 360 ÷ 480 = 75%. Creditor gets 200,000 (collateral) + 75% × 100,000 (deficiency) = ₱275,000.'],
+['D','Realizable assets total ₱840,000, of which land (₱450,000) secures a ₱400,000 mortgage. Unsecured claims with priority (salaries, liquidation costs) total ₱70,000; unsecured nonpriority claims total ₱180,000. The estimated surplus (deficiency) is:','₱190,000 surplus',['₱190,000 deficiency','₱260,000 surplus','₱440,000 surplus'],'Free assets = 840 − 400 = 440; less priority 70 = 370; less nonpriority 180 = ₱190,000 surplus.'],
+['M','In a liquidation, which claims are paid FIRST out of free assets?','Unsecured liabilities with priority (e.g., administrative expenses, taxes, wages)',['Unsecured nonpriority creditors','Stockholders','Deficiencies of partially secured creditors'],'Order: secured creditors from their collateral → unsecured WITH priority → unsecured nonpriority → stockholders.'],
+]},
+{t:'Long-Term Construction Contracts', items:4, q:[
+['E','The major accounting issue in a long-term construction contract is:','Recognizing revenue and profit over the appropriate periods',['Determining inventory turnover','Calculating dividends','Recording payroll only'],'Timing is everything: how much revenue/profit belongs to each year of the project.'],
+['E','Under the percentage-of-completion (over time) approach, profit is generally recognized:','Based on the degree of completion',['Only when construction is completely finished','Only when cash is collected','Only when the contract is cancelled'],'Progress drives recognition: cost-to-cost % × expected profit.'],
+['E','Under the cost-recovery (zero-profit) method, revenue is generally recognized:','Only to the extent of costs incurred that are expected to be recoverable',['With the full expected profit','Only after completion','At twice the cost incurred'],'Used when the outcome can\'t be reasonably measured: revenue = recoverable cost, so profit = 0.'],
+['E','Contract price ₱10,000,000; estimated total cost ₱8,000,000; costs incurred to date ₱2,000,000. Percentage of completion?','25%',['20%','40%','80%'],'Cost-to-cost: 2,000,000 ÷ 8,000,000 = 25%. Divide by total COST, never by contract price.'],
+['M','Contract price ₱8,000,000; estimated total cost ₱5,000,000. Expected total gross profit?','₱3,000,000',['₱5,000,000','₱8,000,000','₱13,000,000'],'8M − 5M = ₱3M.'],
+['M','Contract price is ₱10,000,000 and the project is 40% complete. Cumulative revenue?','₱4,000,000',['₱400,000','₱6,000,000','₱10,000,000'],'10M × 40% = ₱4M.'],
+['M','Cumulative revenue to date is ₱4,000,000. Revenue recognized in previous years was ₱1,500,000. Revenue for this year?','₱2,500,000',['₱1,500,000','₱2,000,000','₱4,000,000'],'Current = cumulative − prior = 4.0M − 1.5M = ₱2.5M. Classic trap: don\'t report the cumulative figure.'],
+['M','Contract price ₱12,000,000; estimated total cost ₱9,000,000; 50% complete. Cumulative gross profit?','₱1,500,000',['₱1,000,000','₱3,000,000','₱6,000,000'],'Expected profit = 3M; × 50% = ₱1.5M.'],
+['M','Contract price ₱10,000,000; estimated total cost ₱12,000,000. Expected total loss?','₱2,000,000',['₱1,000,000','₱10,000,000','₱12,000,000'],'12M − 10M = ₱2M expected loss. It is recognized in full immediately.'],
+['D','Estimated total costs are revised from ₱8,000,000 to ₱10,000,000 in Year 2. The accountant should:','Use the revised estimate to compute cumulative and current revenue/profit (change in estimate, prospective)',['Keep using the original ₱8M estimate','Ignore the revision until completion','Restate Year 1 financial statements'],'A revision is a change in accounting estimate. Recompute using the new figure; no restatement.'],
+['D','A construction contract is modified to add a DISTINCT project priced at its standalone selling price. The modification is treated as:','A separate contract',['A cancellation of the original contract','An expense','A cumulative catch-up on the original contract'],'PFRS 15: distinct goods/services + price at SSP → separate contract.'],
+['D','Contract price ₱3,000,000; cost incurred to date ₱900,000; estimated cost to complete ₱1,100,000; prior years\' revenue ₱600,000. Revenue for the current year?','₱750,000',['₱1,350,000','₱600,000','₱900,000'],'Total cost = 2.0M; % = 900 ÷ 2,000 = 45%; cumulative revenue = 1,350,000; current = 1,350,000 − 600,000 = ₱750,000.'],
+['D','Same contract: prior years\' profit recognized was ₱200,000. Gross profit for the current year?','₱250,000',['₱450,000','₱1,000,000','₱200,000'],'Expected profit = 3.0M − 2.0M = 1.0M; cumulative = 1.0M × 45% = 450,000; current = 450,000 − 200,000 = ₱250,000.'],
+['D','Contract price ₱10M. Year 1: cost ₱3M, est. cost to complete ₱6M (profit recognized ₱333,333). Year 2: cost to date ₱7M, est. cost to complete ₱4M. Gross profit (loss) to recognize in Year 2?','₱1,333,333 loss',['₱1,000,000 loss','₱333,333 loss','₱666,667 loss'],'New total cost 11M → expected LOSS 1M, recognized in full. Year 2 = −1,000,000 − 333,333 (reverse prior profit) = ₱(1,333,333).'],
+['M','Costs incurred plus recognized profit to date total ₱2,500,000; progress billings total ₱2,000,000. On the statement of financial position the contractor reports:','A contract asset of ₱500,000',['A contract liability of ₱500,000','Revenue of ₱500,000','A receivable of ₱2,500,000'],'CIP (costs + profit) > billings → contract asset (excess of 500,000). Billings > CIP → contract liability.'],
+]},
+{t:'Franchise & Revenue Recognition', items:4, q:[
+['E','Correct order of the PFRS 15 five-step model:','Identify contract → identify performance obligations → determine transaction price → allocate → recognize',['Recognize → allocate → identify contract → price → obligations','Determine price → recognize → identify contract → allocate → obligations','Allocate → recognize → price → contract → obligations'],'Memory hook: Contract → PO → Price → Allocate → Recognize.'],
+['E','A non-refundable franchise fee received before the related performance obligation is satisfied is initially recorded as:','Contract liability (deferred revenue)',['Revenue','Expense','Dividend'],'Cash ≠ revenue. Until the PO is satisfied, it\'s a liability.'],
+['E','Under the accrual basis, revenue is recognized:','When earned, i.e., when (or as) performance obligations are satisfied',['When cash is received, regardless of performance','Only when the contract ends','Only when all cash is collected'],'Performance, not cash, drives revenue.'],
+['E','Continuing franchise fees are commonly based on:','The franchisee\'s sales or specified activity',['The franchisor\'s assets','The franchisor\'s dividends','The franchisee owner\'s personal income'],'Usually a % of sales: sales-based royalties.'],
+['M','A franchisor receives a ₱300,000 non-refundable initial payment, but the promised services have not been performed at the reporting date. What is recognized?','₱300,000 contract liability',['₱300,000 revenue','₱300,000 expense','No entry'],'Non-refundable does NOT mean earned. Dr Cash, Cr Contract liability.'],
+['M','Transaction price ₱1,000,000. SSPs: License ₱600,000; Equipment ₱300,000; Training ₱100,000. Amount allocated to the license?','₱600,000',['₱500,000','₱300,000','₱100,000'],'1,000,000 × 600/1,000 = ₱600,000.'],
+['M','Transaction price ₱900,000. SSPs: License ₱600,000; Equipment ₱300,000; Training ₱100,000. Amount allocated to the license?','₱540,000',['₱600,000','₱450,000','₱360,000'],'Total SSP = 1,000,000. 900,000 × 600/1,000 = ₱540,000. The discount is spread proportionately.'],
+['M','A franchisor receives ₱500,000 cash before satisfying the related performance obligation. The entry is:','Dr Cash 500,000; Cr Contract Liability 500,000',['Dr Revenue; Cr Cash','Dr Contract Liability; Cr Cash','Dr Expense; Cr Cash'],'Cash in, obligation still owed → contract liability.'],
+['M','A franchisor charges a 5% royalty on franchisee sales of ₱2,000,000. Royalty revenue?','₱100,000',['₱50,000','₱200,000','₱400,000'],'2,000,000 × 5% = ₱100,000.'],
+['D','A franchisee pays ₱500,000 non-refundable, collectible only after the franchisor completes specified initial services, which are not yet performed. Best conclusion?','Recognize revenue when (or as) the related PO is satisfied; until then, any consideration received is a contract liability',['Recognize ₱500,000 revenue immediately','Recognize it as a dividend','Recognize it as an operating expense'],'Identify the PO first; revenue follows performance.'],
+['D','A franchisor arranges advertising that is provided and controlled by an outside company; the franchisor never controls the service. The franchisor is:','An agent, recognizing only the net fee it is entitled to',['A principal, recognizing gross revenue','A borrower','A franchisee'],'No control before transfer = agent → net presentation.'],
+['M','A franchise license is a "right to USE" the franchisor\'s IP as it exists at the time granted. Revenue is generally recognized:','At a point in time',['Over time','When royalties are collected','Over the life of the franchise building'],'USE → point in time. ACCESS → over time.'],
+['M','A franchisor grants a 5-year "right to ACCESS" license (it continuously updates the brand and systems) for ₱1,000,000 paid upfront. Revenue recognized in Year 1?','₱200,000',['₱1,000,000','₱0','₱500,000'],'Right to access = over time: 1,000,000 ÷ 5 = ₱200,000 per year.'],
+['D','A sales-based royalty in exchange for a license of IP is recognized:','When the later of (a) the subsequent sale occurs or (b) the related PO is satisfied',['At contract inception, at its expected value','Only when collected in cash','Upon signing, using the most likely amount'],'The royalty exception: no estimating upfront; recognize as the sales happen.'],
+['D','A non-refundable upfront fee that does NOT relate to the transfer of a promised good or service is:','An advance payment for future goods/services, recognized as those are provided',['Revenue at contract inception','A gain','Other comprehensive income'],'Upfront fees are revenue only when tied to a satisfied PO; otherwise they are deferred.'],
+]},
+{t:'Joint Arrangements & Insurance', items:4, q:[
+['E','A joint arrangement exists when:','Two or more parties have joint control',['One party controls another','One party owns more than 50%','All parties are unrelated'],'PFRS 11 definition: joint control is the key.'],
+['E','Joint control generally requires:','Unanimous consent of the parties sharing control over relevant activities',['Majority vote by one party','Agreement of one party only','Government approval'],'Key word: UNANIMOUS consent.'],
+['E','In a joint operation, the parties generally have:','Rights to the assets and obligations for the liabilities',['Rights to the net assets only','No rights or obligations','Only rights to dividends'],'JO = A + L.'],
+['M','A joint arrangement gives its parties rights to the NET ASSETS of the arrangement. It is a:','Joint venture',['Joint operation','Branch','Agency'],'JV = Net Assets.'],
+['M','A joint venturer generally accounts for its interest using the:','Equity method',['Cost method only','Cash basis','Installment method'],'JV → equity method (PAS 28).'],
+['M','An entity has a 40% interest in a joint operation that owns an asset of ₱2,000,000. Its share of the asset?','₱800,000',['₱400,000','₱1,200,000','₱2,000,000'],'A joint operator recognizes its share of assets: 2M × 40%.'],
+['M','An entity owns 40% of a joint venture that reports profit of ₱500,000. Investor\'s share of profit?','₱200,000',['₱100,000','₱300,000','₱500,000'],'500,000 × 40% = ₱200,000. Dr Investment in JV, Cr Share in profit.'],
+['M','Beginning investment in a JV is ₱1,000,000; share of profit is ₱200,000. Ignoring other transactions, the carrying amount is:','₱1,200,000',['₱800,000','₱1,000,000','₱1,500,000'],'Equity method: + share of profit.'],
+['D','An investment in a JV is ₱1,300,000. The investor receives a ₱80,000 cash distribution. Ignoring profit or loss, the ending carrying amount is:','₱1,220,000',['₱1,300,000','₱1,380,000','₱80,000'],'Distributions REDUCE the investment: Dr Cash, Cr Investment in JV.'],
+['M','A 30% joint operator\'s joint operation earns revenue of ₱2,000,000. How much revenue does the operator recognize?','₱600,000',['₱2,000,000','₱0; only share of profit','₱1,400,000'],'JO: recognize your share of revenue AND expenses line by line, not just a net profit.'],
+['M','An investment in a JV of ₱500,000; the investor\'s share of the JV\'s loss is ₱150,000. Carrying amount after the loss?','₱350,000',['₱650,000','₱500,000','₱150,000'],'Losses reduce the investment: 500,000 − 150,000.'],
+['E','Which statement about a separate vehicle is TRUE?','A joint arrangement structured through a separate vehicle can still be a joint operation',['A separate vehicle always means a joint venture','A joint operation can never be a separate entity','Separate vehicles are prohibited under PFRS 11'],'Trap: look at the rights and obligations (legal form, contractual terms, other facts), not the vehicle alone.'],
+['D','An insurer agrees to compensate a policyholder if a specified uncertain future event causes a covered loss, accepting significant insurance risk. This is a/an:','Insurance contract',['Joint operation','Franchise contract','Construction contract'],'Transfer of SIGNIFICANT insurance risk = insurance contract.'],
+['D','Company A\'s property is damaged by a third party. Its insurer pays A ₱500,000, then obtains the right to recover from the responsible party. This illustrates:','Subrogation',['Joint control','Franchise royalty','Contract liability'],'Insurer pays → steps into the insured\'s shoes → recovers from the wrongdoer.'],
+['E','The standard that establishes principles for recognition, measurement, presentation and disclosure of insurance contracts is:','PFRS 17',['PFRS 4 (still in force)','PFRS 11','PAS 37'],'PFRS 17 replaced PFRS 4.'],
+['M','A contract that transfers ONLY financial risk (e.g., changes in an interest rate) and no significant insurance risk is:','Not an insurance contract',['An insurance contract under PFRS 17','A reinsurance contract','A joint arrangement'],'Insurance risk ≠ financial risk. Without significant insurance risk, it\'s not insurance.'],
+]},
+{t:'BOT / Service Concession Arrangements', items:6, q:[
+['E','"BOT" in a public-to-private service concession stands for:','Build-Operate-Transfer',['Buy-Own-Trade','Bond-Operate-Terminate','Build-Own-Transfer forever'],'The operator builds, operates for a period, then transfers the infrastructure to the government (grantor).'],
+['E','Service concession arrangements are accounted for by the OPERATOR under:','IFRIC 12 (Service Concession Arrangements)',['PFRS 16 Leases','PAS 40 Investment Property','PFRS 11 Joint Arrangements'],'IFRIC 12 covers the operator\'s side of public-to-private concessions.'],
+['M','IFRIC 12 applies when the grantor (government):','Controls what services the operator provides, to whom, and at what price, and controls any significant residual interest at the end of the term',['Sells the infrastructure outright to the operator','Has no say over pricing','Leases land to the operator for agriculture'],'Both control conditions must be met: over services/pricing and over the residual interest.'],
+['E','Under IFRIC 12, the infrastructure built by the operator is:','Not recognized as the operator\'s property, plant and equipment',['Recognized as the operator\'s PPE','Recognized as investment property','Recognized as inventory'],'The operator only has a right of access to provide the service; the grantor controls the asset.'],
+['M','The FINANCIAL ASSET model applies when the operator has:','An unconditional contractual right to receive cash from (or at the direction of) the grantor',['A right to charge users of the public service','No right to any consideration','A right to sell the infrastructure'],'Guaranteed cash from the grantor → financial asset (receivable).'],
+['M','The INTANGIBLE ASSET model applies when the operator receives:','A right (license) to charge users of the public service',['A guaranteed payment from the grantor','A government grant only','Ownership of the infrastructure'],'Toll-road style: payment depends on usage → intangible asset.'],
+['M','During construction under a concession, the operator recognizes construction revenue in accordance with:','PFRS 15 Revenue from Contracts with Customers',['PAS 20','PFRS 9 only','PAS 16'],'The operator acts like a contractor during construction: revenue over time under PFRS 15.'],
+['D','An operator builds a toll road for the government at a cost of ₱10,000,000 and expects a 10% margin on cost. Construction revenue to recognize?','₱11,000,000',['₱10,000,000','₱1,000,000','₱9,090,909'],'Revenue = cost × (1 + margin) = 10M × 1.10 = ₱11M. The same amount becomes the intangible or financial asset.'],
+['D','Under the intangible asset model, the operator recognizes an ₱11,000,000 intangible for a 20-year concession (straight-line). Annual amortization?','₱550,000',['₱500,000','₱1,100,000','₱11,000,000'],'11,000,000 ÷ 20 = ₱550,000.'],
+['D','Under the financial asset model, the operator\'s concession receivable is ₱11,000,000, measured at amortized cost with an effective rate of 8%. First-year interest income?','₱880,000',['₱800,000','₱1,100,000','₱0'],'11,000,000 × 8% = ₱880,000.'],
+['D','The grantor guarantees ₱6,000,000 of the operator\'s ₱11,000,000 consideration; the rest depends on tolls collected from users. The operator recognizes:','A financial asset of ₱6,000,000 and an intangible asset of ₱5,000,000 (mixed/bifurcated model)',['An intangible asset of ₱11,000,000','A financial asset of ₱11,000,000','PPE of ₱11,000,000'],'Guaranteed portion = financial asset; usage-dependent remainder = intangible.'],
+['M','Borrowing costs attributable to the concession during construction are:','Capitalized under the intangible asset model, but expensed under the financial asset model',['Always capitalized under both models','Always expensed under both models','Charged directly to equity'],'Only the intangible model creates a qualifying asset for PAS 23 capitalization.'],
+['M','Under the intangible asset model, a contractual obligation to restore the road to a specified condition before hand-over is recognized as a:','Provision under PAS 37',['Separate revenue line','Contingent asset','Deduction from the intangible asset'],'Maintenance/restoration obligations (not a revenue-generating service) are PAS 37 provisions.'],
+['E','At the end of a BOT concession, the infrastructure is:','Transferred back to the grantor (government)',['Kept by the operator forever','Sold to the users','Written off by the grantor'],'That\'s the "T" in BOT.'],
+['M','Under the financial asset model, cash received from the grantor during the operation phase is:','Allocated between operation-services revenue and the collection of the receivable (principal and interest)',['Recognized entirely as revenue','Recognized entirely as a liability','Credited to equity'],'Part of each payment is for running the service; the rest pays down the construction receivable.'],
+]},
+{t:'Home Office & Branch Accounting (HOBA)', items:15, q:[
+['E','The "Investment in Branch" account on the home office books is the reciprocal of:','The "Home Office" account on the branch books',['The "Shipments from Home Office" account','The branch\'s retained earnings','The branch\'s sales'],'Reciprocal accounts mirror each other and are eliminated in combined statements.'],
+['E','"Shipments to Branch" (home office books) is the reciprocal of:','"Shipments from Home Office" (branch books)',['"Investment in Branch"','"Allowance for Overvaluation"','"Branch Sales"'],'Both are eliminated in the combined working paper.'],
+['E','Merchandise costing ₱100,000 is shipped to a branch billed at 125% of cost. The allowance for overvaluation credited is:','₱25,000',['₱20,000','₱125,000','₱100,000'],'Billed = 125,000; markup = 125,000 − 100,000 = ₱25,000.'],
+['M','A branch\'s ending inventory from the home office is ₱70,000 billed at 140% of cost. The unrealized profit in it is:','₱20,000',['₱28,000','₱30,000','₱50,000'],'Cost = 70,000 ÷ 1.40 = 50,000; markup = ₱20,000. Divide by (1 + markup %) — not 40% of billed price!'],
+['M','The branch\'s ending inventory of ₱60,000 is billed at 20% above cost. The unrealized intercompany profit is:','₱10,000',['₱12,000','₱20,000','₱48,000'],'Cost = 60,000 ÷ 1.20 = 50,000 → markup ₱10,000. (Trap: 20% × 60,000 = 12,000 is wrong.)'],
+['M','When the home office bills shipments above cost, the branch\'s net income on its own books is:','Understated, because its cost of sales is at billed price',['Overstated','Correct, needing no adjustment','Unaffected by billing'],'Branch COGS includes the markup, so true branch income is higher once markup is realized.'],
+['D','The branch reports net income of ₱50,000. Shipments from the home office during the year were billed at ₱250,000 (cost ₱200,000); no beginning inventory. Ending inventory from the home office is ₱37,500 at billed price. True branch net income?','₱92,500',['₱50,000','₱100,000','₱42,500'],'Markup on shipments 50,000; unrealized in ending inventory 37,500 − 30,000 = 7,500; realized 42,500. True NI = 50,000 + 42,500 = ₱92,500.'],
+['D','Allowance for overvaluation: branch beginning inventory from home office ₱50,000 billed at 125% of cost; shipments this year ₱200,000 billed (also 125%). Ending branch inventory from home office ₱62,500 billed. Realized markup for the year?','₱37,500',['₱50,000','₱12,500','₱40,000'],'Allowance = 10,000 + 40,000 = 50,000. Required end balance = 62,500 − 50,000 = 12,500. Realized = 50,000 − 12,500 = ₱37,500.'],
+['D','Branch net loss per its books is ₱10,000. Realized markup on merchandise from the home office is ₱30,000. The branch\'s true net income (loss) is:','₱20,000 income',['₱10,000 loss','₱40,000 income','₱30,000 income'],'True result = book result + realized markup = −10,000 + 30,000 = ₱20,000.'],
+['D','Investment in Branch per HO = ₱280,000; Home Office per branch = ₱230,000. (a) Goods in transit from HO, ₱40,000, unrecorded by the branch; (b) branch remitted ₱20,000, unrecorded by the HO; (c) HO collected a ₱10,000 branch receivable, recorded by the HO but not the branch. Reconciled balance?','₱260,000',['₱270,000','₱250,000','₱280,000'],'HO: 280 − 20 = 260. Branch: 230 + 40 − 10 = 260. ✓'],
+['M','On the reconciliation date, merchandise shipped by the home office but not yet received by the branch should be recorded:','On the branch books, as Shipments from Home Office (in transit), crediting Home Office',['On the home office books, again','Nowhere; ignore until received','As a branch expense'],'The party that has NOT recorded the transaction makes the adjustment.'],
+['D','HO paid ₱5,000 freight to ship goods to Branch A. Later, A transfers the goods to Branch B, paying ₱3,000 freight. Normal freight from HO directly to B would be ₱4,000. Excess freight to be recognized as an expense by the HO:','₱4,000',['₱3,000','₱8,000','₱1,000'],'Total actual freight 8,000 − normal 4,000 = ₱4,000 expense (it is not inventoriable).'],
+['D','HO cost of goods sold (excluding shipments to the branch) ₱500,000; branch cost of goods sold ₱300,000, all from HO at billed price (125% of cost). Combined cost of goods sold?','₱740,000',['₱800,000','₱775,000','₱700,000'],'Branch COGS at cost = 300,000 ÷ 1.25 = 240,000. Combined = 500,000 + 240,000.'],
+['M','In preparing combined financial statements of a home office and its branch:','Reciprocal accounts are eliminated and the branch inventory is restated to cost',['Reciprocal accounts are added together','Branch inventory is kept at billed price','Interbranch profits are recognized as income'],'Combined statements show the company as ONE entity: no internal receivables or profits.'],
+['E','Which describes a SALES AGENCY rather than a branch?','It displays samples, takes orders and sends them to the HO; it carries no merchandise stock and usually keeps no full set of books',['It carries its own merchandise and keeps a complete set of books','It sets its own credit policies independently','It pays its own expenses from its own revenues'],'An agency is a selling arm only. A branch is a more autonomous unit with its own accounts.'],
+]},
+{t:'Installment Sales & Consignment', items:14, q:[
+['E','Under the installment method, gross profit is recognized:','In proportion to cash collected',['In full at the date of sale','Only after all installments are collected','At the end of the term'],'Realized GP = collections × GP rate.'],
+['M','Installment sales ₱500,000; cost ₱300,000; collections ₱200,000. Realized gross profit?','₱80,000',['₱200,000','₱120,000','₱40,000'],'GP rate = 200,000 ÷ 500,000 = 40%. Realized = 200,000 × 40% = ₱80,000.'],
+['M','Same data: deferred gross profit at year end?','₱120,000',['₱80,000','₱200,000','₱300,000'],'Unpaid balance 300,000 × 40% = ₱120,000.'],
+['D','Collections in 2026: ₱100,000 on 2025 sales (GP rate 35%) and ₱150,000 on 2026 sales (GP rate 40%). Total realized gross profit for 2026?','₱95,000',['₱87,500','₱100,000','₱250,000'],'(100,000 × 35%) + (150,000 × 40%) = 35,000 + 60,000. Each year\'s collections use that year\'s GP rate.'],
+['D','A defaulted installment account has an unpaid balance of ₱60,000 (GP rate 30%). The repossessed item\'s fair value is ₱35,000. Gain (loss) on repossession?','₱7,000 loss',['₱25,000 loss','₱18,000 gain','₱11,000 gain'],'Unrecovered cost = 60,000 − 18,000 deferred GP = 42,000. 35,000 − 42,000 = ₱(7,000) loss.'],
+['D','A new appliance is sold for ₱100,000. A trade-in is given a ₱30,000 allowance, but its fair value is only ₱22,000. The adjusted sales price is:','₱92,000',['₱100,000','₱70,000','₱108,000'],'Over-allowance 8,000 reduces the sale: 100,000 − 8,000.'],
+['M','Under PFRS 15, an installment sale with a significant financing component is recognized:','At the cash selling price, with interest income recognized separately over time',['At the gross amount of all installments','Only when the final installment is paid','As a consignment'],'Revenue reflects the cash price; the financing element is interest.'],
+['E','The cost-recovery method recognizes profit:','Only after cash collections exceed the cost of the goods sold',['Immediately at the date of sale','In proportion to collections','Never'],'Very conservative: cost first, then profit.'],
+['E','In a consignment, ownership of the goods during the consignment period remains with the:','Consignor',['Consignee','Final customer','Carrier'],'Consignee is only a selling agent: goods stay in the CONSIGNOR\'s inventory.'],
+['E','The consignee\'s revenue from a consignment arrangement is:','Its commission',['The full sales price of the goods','The cost of the goods','Nothing'],'Agent → recognizes only the commission.'],
+['M','The consignor recognizes revenue on consigned goods when:','The consignee sells the goods to the end customer',['The goods are shipped to the consignee','The consignee receives the goods','The consignment contract is signed'],'Shipment to a consignee is NOT a sale.'],
+['D','A consignor shipped 10 units costing ₱6,000 each and paid ₱2,000 freight. The consignee sold 6 units at ₱10,000 each, charged a 10% commission and paid ₱600 delivery to customers. Net profit on consignment sales?','₱16,200',['₱24,000','₱17,400','₱22,800'],'Sales 60,000 − cost (36,000 + 6/10 × 2,000 = 37,200) − commission 6,000 − delivery 600 = ₱16,200.'],
+['M','Same data: inventory on consignment at the end, in the consignor\'s books?','₱24,800',['₱24,000','₱26,000','₱25,200'],'4 units × 6,000 + 4/10 × 2,000 freight = 24,000 + 800 = ₱24,800. Freight to deliver goods to the consignee is inventoriable.'],
+['M','Same data: cash remitted by the consignee to the consignor?','₱53,400',['₱60,000','₱54,000','₱46,800'],'60,000 − 6,000 commission − 600 delivery charge = ₱53,400.'],
+['M','Freight paid on goods RETURNED by the consignee to the consignor is:','An expense of the period (not added to inventory)',['Added to the cost of the returned goods','Charged to the consignee\'s equity','Deducted from sales'],'Return freight adds no value to the inventory: expense it.'],
+]},
+]});
+
+SUBJECTS.push({
+id:'finmar', name:'FinMar', code:'AC 3104', full:'Financial Markets', emoji:'📈', color:'#1f6feb',
+topics:[
+{t:'Financial Environment, Markets & Institutions', items:1, q:[
+['E','The primary role of financial markets is to:','Channel funds from savers (surplus units) to borrowers (deficit units)',['Set the prices of consumer goods','Collect taxes for the government','Guarantee returns to investors'],'Financial markets match people with extra money to people who need it.'],
+['E','A market where NEW securities are issued and sold for the first time is the:','Primary market',['Secondary market','Over-the-counter market','Spot market'],'Primary = first sale, and the issuer gets the cash. Secondary = investors trade among themselves.'],
+['E','Markets for short-term debt instruments (one year or less) are called:','Money markets',['Capital markets','Equity markets','Derivatives markets'],'Money market ≤ 1 year; capital market > 1 year (bonds, stocks).'],
+['E','A financial intermediary that accepts deposits and makes loans is a:','Commercial bank',['Stock exchange','Mutual fund only','Rating agency'],'Banks transform deposits into loans (indirect finance).'],
+['M','When a firm sells bonds directly to investors without passing through an intermediary\'s balance sheet, this is:','Direct finance',['Indirect finance','Financial intermediation','Securitization'],'Direct: borrower ↔ lender through markets. Indirect: through a bank or other intermediary.'],
+['M','Which is a key benefit that financial intermediaries provide?','Lower transaction costs and diversification of risk',['Elimination of all investment risk','Guaranteed profits for depositors','Higher interest rates for borrowers'],'Economies of scale, risk-sharing, liquidity and information services.'],
+['M','"Asymmetric information" before a transaction, where risky borrowers are the most eager to borrow, is called:','Adverse selection',['Moral hazard','Agency cost','Free riding'],'Adverse selection happens BEFORE the deal; moral hazard happens AFTER.'],
+['M','After receiving a loan, a borrower uses the funds for a riskier project than agreed. This is:','Moral hazard',['Adverse selection','Liquidity risk','Systematic risk'],'Hidden action after the transaction = moral hazard.'],
+['E','The Philippine government agency that regulates the securities market is the:','Securities and Exchange Commission (SEC)',['Bangko Sentral ng Pilipinas only','Bureau of Internal Revenue','Insurance Commission'],'SEC regulates securities; BSP supervises banks; IC regulates insurers.'],
+['M','A market in which securities trade through a network of dealers rather than on an organized exchange floor is the:','Over-the-counter (OTC) market',['Primary market','Auction market','Spot commodity market'],'OTC = dealer network.'],
+['M','Which security is a CAPITAL market instrument?','Corporate bond with a 10-year maturity',['91-day Treasury bill','Commercial paper','Negotiable CD due in 6 months'],'Maturity over one year → capital market.'],
+['D','Why does financial intermediation reduce the "lemons problem"?','Intermediaries produce and use information on borrowers that individual savers cannot efficiently gather',['They eliminate all defaults','They lend only to the government','They do not charge interest'],'Banks screen and monitor borrowers, overcoming information asymmetry.'],
+['E','Spot markets are markets for:','Immediate delivery of the asset',['Future delivery at a set price','Only foreign currencies','Only government bonds'],'Spot = now; forward/futures = later.'],
+['M','Which institution is a CONTRACTUAL savings institution?','Life insurance company',['Commercial bank','Thrift bank','Credit card company'],'Contractual savings: insurance companies and pension funds receive funds periodically under a contract.'],
+['D','Securitization refers to:','Pooling illiquid assets (like loans) and selling securities backed by their cash flows',['Converting stocks into bonds','Insuring bank deposits','Listing a company on the stock exchange'],'Example: mortgage-backed securities.'],
+]},
+{t:'Interest Rate Determinants & Time Value of Money', items:4, q:[
+['E','The nominal interest rate on a debt security is: r = r* + IP + DRP + LP + MRP. "IP" stands for:','Inflation premium',['Interest payment','Investment premium','Issuer penalty'],'r* real risk-free rate, IP inflation premium, DRP default risk, LP liquidity, MRP maturity risk premium.'],
+['E','The nominal risk-free rate (rRF) equals:','r* + IP',['r* + DRP','IP + MRP','r* only'],'Treasury bills are free of default and liquidity risk, so rRF ≈ r* + IP.'],
+['M','r* = 2%, IP = 3%, DRP = 1.5%, LP = 0.5%, MRP = 1%. Nominal rate on the corporate bond?','8.0%',['6.5%','7.0%','5.0%'],'2 + 3 + 1.5 + 0.5 + 1 = 8%.'],
+['M','₱10,000 is invested at 8% compounded annually for 3 years. Future value?','₱12,597.12',['₱12,400.00','₱10,800.00','₱12,950.00'],'10,000 × 1.08³ = ₱12,597.12. (₱12,400 is simple interest.)'],
+['M','Present value of ₱50,000 to be received in 5 years at 10%?','₱31,046.07',['₱25,000.00','₱45,454.55','₱33,333.33'],'50,000 ÷ 1.10⁵ = ₱31,046.07.'],
+['M','Effective annual rate of 12% compounded monthly?','12.68%',['12.00%','12.36%','13.00%'],'(1 + 0.12/12)¹² − 1 = 12.68%.'],
+['M','Present value of an ordinary annuity of ₱10,000 a year for 5 years at 10%?','₱37,907.87',['₱50,000.00','₱41,698.65','₱61,051.00'],'10,000 × [1 − 1.1⁻⁵] ÷ 0.10 = ₱37,907.87.'],
+['D','Future value of an ANNUITY DUE of ₱5,000 a year for 3 years at 10%?','₱18,205.00',['₱16,550.00','₱15,000.00','₱18,500.00'],'FV ordinary = 5,000 × 3.31 = 16,550; × 1.10 for an annuity due = ₱18,205.'],
+['M','A perpetuity pays ₱2,000 a year; required return is 8%. Its value?','₱25,000',['₱16,000','₱2,160','₱20,000'],'PV = PMT ÷ r = 2,000 ÷ 0.08.'],
+['D','Annual payment to fully amortize a ₱100,000 loan at 10% over 3 years?','₱40,211.48',['₱33,333.33','₱36,666.67','₱43,333.33'],'PMT = 100,000 × 0.10 ÷ [1 − 1.1⁻³] = ₱40,211.48.'],
+['E','Using the Rule of 72, money earning 9% a year doubles in about:','8 years',['9 years','6 years','12 years'],'72 ÷ 9 = 8.'],
+['D','Real rate 3%, expected inflation 4%. The exact nominal rate per the Fisher equation?','7.12%',['7.00%','1.00%','12.00%'],'(1.03)(1.04) − 1 = 7.12%. The approximation is 7%.'],
+['E','Which premium compensates investors for the risk that the borrower will not pay?','Default risk premium',['Maturity risk premium','Liquidity premium','Inflation premium'],'DRP rises as credit quality falls.'],
+['M','A security that cannot be quickly converted to cash at a fair price carries a higher:','Liquidity premium',['Inflation premium','Real risk-free rate','Default-free premium'],'Illiquidity → investors demand LP.'],
+['D','Why do long-term Treasury bonds carry a maturity risk premium even with zero default risk?','Their prices fall more sharply when interest rates rise (interest rate risk)',['They are more likely to default','They are less liquid than T-bills by law','They pay no coupons'],'Longer maturity → greater price sensitivity → MRP.'],
+]},
+{t:'Interest Rate Movements, Term Structure & Forecasting', items:2, q:[
+['E','A graph of yields on bonds with the same credit quality but different maturities is the:','Yield curve',['Security market line','Capital market line','Phillips curve'],'Term structure of interest rates.'],
+['E','An INVERTED (downward-sloping) yield curve is often interpreted as a signal of:','An expected economic slowdown or recession',['Rapid future inflation','Rising future short-term rates','A stable economy'],'Investors expect rates to fall → short rates exceed long rates.'],
+['M','Pure expectations theory states that long-term rates are:','An average of current and expected future short-term rates',['Always higher than short-term rates','Unrelated to short-term rates','Set by the central bank'],'No maturity premium under the pure version.'],
+['M','The 1-year rate is 4% and next year\'s expected 1-year rate is 6%. Under pure expectations (arithmetic approximation), the 2-year rate is:','5%',['10%','6%','4%'],'(4% + 6%) ÷ 2 = 5%.'],
+['D','The 1-year rate is 5% and the 2-year rate is 6%. The implied 1-year forward rate one year from now is:','7.01%',['6.00%','5.50%','11.30%'],'(1.06)² ÷ 1.05 − 1 = 7.01%.'],
+['M','Liquidity premium theory implies the yield curve tends to:','Slope upward even when short rates are not expected to rise',['Always slope downward','Be perfectly flat','Be unaffected by maturity'],'Investors demand extra yield for longer maturities.'],
+['M','Market segmentation theory argues that:','Each maturity segment has its own supply and demand, with little substitution between maturities',['All maturities are perfect substitutes','Only the central bank sets long rates','Yield curves are always flat'],'Investors stick to preferred maturities.'],
+['M','In the loanable funds framework, a large increase in government borrowing will tend to:','Increase interest rates',['Decrease interest rates','Have no effect on rates','Decrease the demand for funds'],'Demand for loanable funds rises → equilibrium rate rises (crowding out).'],
+['M','Holding other factors constant, an increase in expected inflation tends to:','Raise nominal interest rates (Fisher effect)',['Lower nominal interest rates','Lower the real rate permanently','Have no effect on bonds'],'Lenders demand compensation for lost purchasing power.'],
+['E','Which factor would SHIFT the supply of loanable funds to the right (more supply)?','An increase in household saving',['Higher government deficits','Higher business investment demand','Lower national income'],'More saving → more funds supplied → rates fall.'],
+['D','A "humped" yield curve shows:','Medium-term yields higher than both short- and long-term yields',['Long-term yields far above short-term','All yields equal','Yields falling at every maturity'],'Rates rise, then fall, across maturities.'],
+['M','A corporate bond yields 7% while a Treasury of the same maturity yields 5%. The 2% difference mainly reflects:','Default risk premium (plus liquidity differences)',['Maturity risk premium','Inflation premium','Real risk-free rate'],'Same maturity → difference is credit and liquidity risk.'],
+['D','During a recession, interest rates typically:','Fall, as business demand for loanable funds declines',['Rise, as demand for funds surges','Stay constant by law','Become negative automatically'],'Lower investment demand → demand curve shifts left → rates fall.'],
+['M','Forecasting interest rates using the loanable funds framework requires forecasting:','Future supply of and demand for loanable funds',['Only stock prices','Only exchange rates','Only the tax rate'],'Rate = intersection of supply and demand for funds.'],
+['E','A normal (upward-sloping) yield curve means:','Long-term rates are higher than short-term rates',['Short-term rates exceed long-term rates','All rates are equal','There is no default risk'],'Normal = upward sloping.'],
+]},
+{t:'Central Banking & Monetary Policy', items:1, q:[
+['E','The central bank of the Philippines is the:','Bangko Sentral ng Pilipinas (BSP)',['Land Bank of the Philippines','Development Bank of the Philippines','Bureau of the Treasury'],'BSP, created under RA 7653 (New Central Bank Act), amended by RA 11211.'],
+['E','The primary objective of the BSP is to:','Maintain price stability conducive to balanced and sustainable economic growth',['Maximize bank profits','Collect taxes','Fund government projects directly'],'Price stability (low and stable inflation).'],
+['M','The BSP\'s policy-making body is the:','Monetary Board',['Bankers Association','Senate Finance Committee','Department of Finance'],'The Governor chairs the Monetary Board.'],
+['M','When the central bank SELLS government securities in open market operations, the money supply:','Decreases',['Increases','Stays the same','Doubles'],'Buyers pay with reserves → bank reserves fall → money supply contracts.'],
+['M','Raising the reserve requirement ratio tends to:','Reduce banks\' capacity to lend, contracting money supply',['Increase lending','Lower interest rates','Increase the money multiplier'],'Higher RRR → smaller money multiplier.'],
+['M','With a 20% reserve requirement, the simple money multiplier is:','5',['20','0.20','2'],'1 ÷ 0.20 = 5.'],
+['D','Reserves increase by ₱100 million and the reserve requirement is 20%. The maximum increase in deposits (simple multiplier) is:','₱500 million',['₱100 million','₱20 million','₱120 million'],'100M × 5 = ₱500M.'],
+['M','The monetary policy framework the BSP formally adopted in 2002 is:','Inflation targeting',['Monetary aggregate targeting only','Fixed exchange rate pegging','Gold standard'],'BSP announces an explicit inflation target.'],
+['M','An increase in the BSP\'s policy rate (overnight RRP rate) is a/an:','Contractionary (tightening) policy',['Expansionary policy','Fiscal policy','Neutral policy'],'Higher policy rate → higher borrowing costs → slower demand and inflation.'],
+['E','The central bank acting as "lender of last resort" means it:','Provides emergency liquidity to banks in distress',['Lends to consumers directly','Lends only to the government','Borrows from commercial banks'],'Prevents bank panics.'],
+['D','To fight high inflation, the BSP would most likely:','Raise policy rates and/or sell government securities',['Cut policy rates','Buy government securities','Lower reserve requirements'],'All of these tighten money.'],
+['M','Which is a FISCAL policy tool (not monetary)?','Changing government spending and taxes',['Open market operations','Reserve requirements','Policy interest rate'],'Fiscal = Congress and executive; monetary = central bank.'],
+['M','"Rediscounting" refers to:','The central bank lending to banks against eligible loan papers',['Banks discounting stocks','Government issuing coupons','Tax deductions'],'A BSP lending facility to banks.'],
+['D','A "liquidity trap" occurs when:','Interest rates are near zero and monetary expansion fails to stimulate spending',['Banks lend too aggressively','Inflation is very high','The exchange rate is fixed'],'Monetary policy loses its traction.'],
+['E','Which entity has the sole power to issue Philippine currency?','BSP',['Bureau of the Treasury','Commercial banks','Department of Finance'],'Currency issue is an exclusive BSP function.'],
+]},
+{t:'Money Market', items:3, q:[
+['E','Money market instruments generally have maturities of:','One year or less',['Over 10 years','Exactly 5 years','No maturity'],'Short-term, highly liquid, low risk.'],
+['E','Short-term unsecured promissory notes issued by large, creditworthy corporations are:','Commercial paper',['Treasury bills','Debentures','Repurchase agreements'],'CP is usually sold at a discount.'],
+['E','Treasury bills are typically sold:','At a discount from face value',['At a premium with coupons','At par with semiannual coupons','Only to banks'],'The return is the difference between price and face value.'],
+['M','A repurchase agreement (repo) is:','A sale of securities with an agreement to buy them back at a higher price on a later date',['A long-term bond','An equity investment','A deposit insurance contract'],'Effectively a short-term collateralized loan.'],
+['M','A negotiable certificate of deposit:','Is a bank-issued time deposit that can be sold in the secondary market',['Can never be transferred','Is issued by the government','Is a type of stock'],'Large-denomination, tradable CDs.'],
+['M','A banker\'s acceptance typically arises from:','International trade transactions',['Home mortgages','Government budget deficits','Stock issuances'],'A time draft guaranteed ("accepted") by a bank.'],
+['M','A ₱100,000 face T-bill with 90 days to maturity is bought for ₱98,000. Bank discount yield (360-day basis)?','8.00%',['8.28%','2.00%','2.04%'],'(2,000 ÷ 100,000) × (360 ÷ 90) = 8%.'],
+['D','Same T-bill: investment (bond-equivalent) yield on a 365-day basis?','8.28%',['8.00%','8.16%','7.89%'],'(2,000 ÷ 98,000) × (365 ÷ 90) = 8.28%. It uses the PRICE paid and 365 days.'],
+['D','Price of a ₱1,000,000 face, 180-day T-bill quoted at a 6% bank discount rate (360-day basis)?','₱970,000',['₱940,000','₱1,060,000','₱943,396'],'1,000,000 × (1 − 0.06 × 180/360) = ₱970,000.'],
+['D','Commercial paper with ₱500,000 face is bought for ₱495,000 with 60 days to maturity. Money market yield (360-day basis)?','6.06%',['6.00%','1.01%','6.14%'],'(5,000 ÷ 495,000) × (360 ÷ 60) = 6.06%.'],
+['E','In the Philippines, short-term loans of reserves between banks occur in the:','Interbank call loan market',['Stock market','Bond market','Insurance market'],'Like the US federal funds market.'],
+['M','Why do money market yields typically move closely together?','The instruments are close substitutes with low risk and short maturity',['They are all issued by the same firm','They are regulated to equal rates','They are all equity securities'],'Arbitrage keeps spreads small.'],
+['M','Bank discount yield understates the true return mainly because it:','Uses face value (not price) and a 360-day year',['Ignores the maturity','Uses a 365-day year','Includes coupons'],'That is why the investment yield is higher.'],
+['E','Who are the main ISSUERS of money market securities?','Governments, banks and large corporations',['Households only','Mutual fund shareholders','Retail stores'],'They need short-term funding.'],
+['D','A firm needing ₱50M for 90 days with an excellent credit rating would most likely issue:','Commercial paper',['Long-term bonds','Common stock','Preferred stock'],'CP is a cheap short-term funding source for prime borrowers.'],
+]},
+{t:'Bond Market Basics', items:1, q:[
+['E','The legal contract between the bond issuer and bondholders is the:','Indenture',['Prospectus only','Charter','Certificate of deposit'],'It contains covenants, coupon, maturity and call terms.'],
+['E','An unsecured bond backed only by the issuer\'s general credit is a:','Debenture',['Mortgage bond','Equipment trust certificate','Collateral trust bond'],'No specific collateral.'],
+['E','A bond that pays no periodic interest and is sold at a deep discount is a:','Zero-coupon bond',['Convertible bond','Floating-rate bond','Callable bond'],'The return comes entirely from price appreciation.'],
+['M','A call provision in a bond:','Allows the issuer to redeem the bond before maturity',['Allows the investor to sell the bond back','Converts the bond into shares','Guarantees the coupon'],'Issuers call when rates fall, which hurts investors (they reinvest at lower rates).'],
+['M','A put provision benefits the:','Bondholder, who can sell the bond back to the issuer at a set price',['Issuer','Trustee','Underwriter'],'Puttable bonds have LOWER yields than otherwise similar bonds.'],
+['M','A sinking fund provision:','Requires the issuer to retire a portion of the bonds periodically',['Allows conversion into stock','Allows the coupon to float','Exempts interest from tax'],'It reduces default risk.'],
+['M','A bond pays a ₱100 annual coupon and sells for ₱950. Current yield?','10.53%',['10.00%','9.50%','5.26%'],'100 ÷ 950 = 10.53%.'],
+['M','When the coupon rate is ABOVE the market interest rate, the bond sells at:','A premium',['A discount','Par','Zero'],'Investors pay more for the above-market coupon.'],
+['E','Bonds rated below investment grade (below BBB−/Baa3) are called:','High-yield (junk) bonds',['Treasury bonds','Agency bonds','Municipal bonds'],'Higher default risk → higher yield.'],
+['M','A convertible bond offers a LOWER coupon than a straight bond because:','Investors get the option to convert into common stock',['It has no default risk','It is always secured','It cannot be traded'],'The conversion feature has value.'],
+['M','A subordinated debenture ranks:','Behind senior debt in claims on assets in liquidation',['Ahead of all secured debt','Equal to common stock','Ahead of the government'],'Riskier → higher yield.'],
+['E','The trustee of a bond issue:','Represents the bondholders and enforces the indenture',['Represents the issuer\'s stockholders','Sets the coupon rate','Underwrites the issue'],'It protects the bondholders\' interests.'],
+['D','Which bond would likely have the HIGHEST required yield, other factors equal?','Callable, subordinated debenture from a BB-rated issuer',['Senior secured AAA bond','Puttable AA bond','Government Treasury bond'],'Call risk + subordination + low rating stack up the yield.'],
+['M','A floating-rate bond\'s coupon:','Resets periodically based on a reference rate',['Never changes','Is always zero','Is set by the trustee'],'Price stays near par → low interest rate risk.'],
+['E','Government securities issued by the Philippine Bureau of the Treasury with maturities over one year are:','Treasury bonds (fixed-rate T-bonds or retail bonds)',['Treasury bills','Commercial paper','Banker\'s acceptances'],'T-bills ≤ 1 year; T-bonds > 1 year.'],
+]},
+{t:'Bond Valuation, Elasticity, Duration & Convexity', items:3, q:[
+['E','The value of a bond equals:','The present value of its coupon payments plus the present value of its face value',['The sum of all coupons','Its face value always','The coupon divided by maturity'],'Discount every cash flow at the required yield.'],
+['E','Bond prices and market interest rates move:','In opposite directions',['In the same direction','Independently','Only together at maturity'],'Rates ↑ → prices ↓.'],
+['M','₱1,000 par, 10% annual coupon, 3 years to maturity, YTM 8%. Bond price?','₱1,051.54',['₱1,000.00','₱950.26','₱1,080.00'],'100 × 2.5771 + 1,000 × 0.7938 = ₱1,051.54. Coupon > YTM → premium.'],
+['D','₱1,000 par, 8% coupon paid SEMIANNUALLY, 10 years to maturity, YTM 10%. Bond price?','₱875.38',['₱877.11','₱1,000.00','₱922.78'],'Semiannual: n = 20, r = 5%, coupon = ₱40. Price = 40 × 12.4622 + 1,000 × 0.3769 = ₱875.38. (₱877.11 is the annual-compounding answer, a common slip.)'],
+['M','₱1,000 zero-coupon bond, 5 years to maturity, YTM 6%. Price?','₱747.26',['₱700.00','₱940.00','₱792.09'],'1,000 ÷ 1.06⁵ = ₱747.26.'],
+['E','The Macaulay duration of a zero-coupon bond equals:','Its time to maturity',['Zero','Half its maturity','Its coupon rate'],'Only one cash flow, at maturity.'],
+['M','Holding other factors constant, a bond\'s duration is LOWER when:','Its coupon rate is higher',['Its maturity is longer','Its coupon rate is lower','Its yield is lower'],'Higher coupons return cash sooner → shorter duration.'],
+['D','Macaulay duration 4.5 years; YTM 8%. Modified duration?','4.17',['4.50','4.86','3.60'],'MD = D ÷ (1 + y) = 4.5 ÷ 1.08 = 4.17.'],
+['D','Modified duration is 4.17. If yields rise by 1 percentage point, the bond\'s price changes by approximately:','−4.17%',['+4.17%','−1.00%','−0.42%'],'%ΔP ≈ −MD × Δy = −4.17 × 1%.'],
+['D','2-year bond, ₱1,000 par, 10% annual coupon, YTM 10% (price ₱1,000). Macaulay duration?','1.91 years',['2.00 years','1.50 years','1.00 year'],'PV(t1) = 90.91, PV(t2) = 909.09. D = (1 × 90.91 + 2 × 909.09) ÷ 1,000 = 1.91.'],
+['M','Bond price elasticity measures:','The percentage change in bond price for a percentage change in yield',['Coupon ÷ price','The bond\'s default probability','The change in face value'],'It is always negative (inverse relation).'],
+['M','Positive convexity means that for equal-size yield changes:','The price gain when yields fall exceeds the price loss when yields rise',['Price changes are always equal','The price loss exceeds the gain','The price is unaffected'],'Convexity is good for bondholders.'],
+['M','For a premium bond, the correct ordering is:','Coupon rate > Current yield > YTM',['YTM > Current yield > Coupon','Current yield > Coupon > YTM','All three are equal'],'Premium bond: YTM is lowest. Discount bond: the reverse.'],
+['E','Which bond has the GREATEST interest rate risk, other factors equal?','A 20-year zero-coupon bond',['A 2-year 10% coupon bond','A 91-day T-bill','A floating-rate note'],'Longest duration → most price-sensitive.'],
+['D','Using duration alone to estimate price changes for LARGE yield changes tends to:','Underestimate the price increase and overestimate the price decrease',['Be perfectly accurate','Overestimate price increases','Ignore the coupon'],'Duration is linear; adding a convexity adjustment improves the estimate.'],
+]},
+{t:'Stock Market Basics', items:5, q:[
+['E','The first sale of a company\'s stock to the public is a/an:','Initial public offering (IPO)',['Secondary offering','Stock split','Tender offer'],'Primary market event.'],
+['E','The main stock exchange in the Philippines is the:','Philippine Stock Exchange (PSE)',['PDEx only','Bureau of Treasury','BSP'],'The PSE operates the equities market; PSEi is its benchmark index.'],
+['E','A stockholder\'s right to maintain proportionate ownership when new shares are issued is the:','Preemptive right',['Voting right','Dividend right','Appraisal right'],'Protects against dilution.'],
+['M','Preferred stock differs from common stock because preferred stockholders:','Have priority over common stockholders for dividends and assets in liquidation',['Always have voting rights','Receive variable dividends','Rank ahead of bondholders'],'Bondholders > preferred > common.'],
+['M','An order to buy or sell immediately at the best available price is a:','Market order',['Limit order','Stop order','Good-till-canceled order'],'A limit order sets a price boundary.'],
+['M','Short selling is profitable when the stock price:','Falls',['Rises','Stays constant','Pays a big dividend'],'Sell high (borrowed shares), buy back low.'],
+['M','An investor shorts 100 shares at ₱80 and covers at ₱65. Profit (ignoring costs)?','₱1,500',['₱6,500','₱8,000','(₱1,500)'],'(80 − 65) × 100 = ₱1,500.'],
+['M','Buy 1,000 shares at ₱50 with a 60% initial margin. Investor\'s equity contribution?','₱30,000',['₱20,000','₱50,000','₱60,000'],'50,000 × 60% = ₱30,000; borrow ₱20,000.'],
+['D','Buy at ₱50 with 50% initial margin (loan ₱25/share). Maintenance margin is 30%. Price that triggers a margin call?','₱35.71',['₱25.00','₱35.00','₱32.50'],'(P − 25) ÷ P = 0.30 → P = 25 ÷ 0.70 = ₱35.71.'],
+['M','Buy a stock at ₱100, receive a ₱5 dividend, sell at ₱110 after one year. Holding period return?','15%',['10%','5%','11%'],'(110 − 100 + 5) ÷ 100 = 15%.'],
+['E','A "bear market" is a period of:','Generally falling stock prices',['Generally rising prices','Constant prices','High dividends only'],'Bull = up, bear = down.'],
+['M','In a semi-strong form efficient market, stock prices reflect:','All publicly available information',['Only past prices','All information including insider information','No information'],'So fundamental analysis of public data cannot earn abnormal returns consistently.'],
+['D','If markets are WEAK-form efficient, which strategy should NOT earn consistent abnormal returns?','Technical analysis based on past prices',['Trading on insider information','Fundamental analysis in an inefficient market','Trading on undisclosed earnings'],'Past price patterns are already in the price.'],
+['M','A stock market index like the PSEi is used to:','Measure overall market performance using a basket of representative stocks',['Set the stock prices','Regulate brokers','Determine bank interest rates'],'Benchmark for portfolio performance.'],
+['D','A company issues new shares through a rights offering mainly to:','Let existing shareholders buy new shares before outsiders, preserving their proportions',['Avoid paying dividends','Repurchase shares','Delist from the exchange'],'This is how the preemptive right is exercised.'],
+]},
+{t:'Stock Valuation', items:8, q:[
+['E','The constant growth (Gordon) model values a stock as:','D₁ ÷ (rs − g)',['D₀ ÷ rs','D₁ × (rs − g)','EPS × g'],'Valid only when rs > g and growth is constant.'],
+['M','D₀ = ₱2.00, g = 5%, rs = 12%. Stock value?','₱30.00',['₱28.57','₱16.67','₱40.00'],'D₁ = 2.10; P₀ = 2.10 ÷ (0.12 − 0.05) = ₱30. Trap: using D₀ gives 28.57.'],
+['M','rRF = 4%, beta = 1.2, market risk premium = 6%. Required return (CAPM)?','11.2%',['10.0%','11.0%','12.4%'],'4% + 1.2 × 6% = 11.2%.'],
+['E','Preferred stock pays a fixed ₱10 dividend; required return is 8%. Value?','₱125',['₱80','₱108','₱100'],'Perpetuity: 10 ÷ 0.08.'],
+['E','A zero-growth stock pays ₱3 annually; required return is 12%. Value?','₱25',['₱36','₱30','₱3.36'],'3 ÷ 0.12.'],
+['M','Price ₱40, D₁ = ₱2.00, expected constant growth 6%. Expected total return?','11%',['5%','6%','8%'],'Dividend yield 5% + capital gains yield 6%.'],
+['D','D₀ = ₱1.00. Growth is 20% for 2 years, then 5% forever. rs = 10%. Current value?','₱27.27',['₱21.00','₱30.24','₱25.20'],'D₁ = 1.20, D₂ = 1.44, D₃ = 1.512; P₂ = 1.512 ÷ 0.05 = 30.24. P₀ = 1.20/1.1 + (1.44 + 30.24)/1.21 = ₱27.27.'],
+['M','EPS is ₱5 and the industry P/E ratio is 12. Estimated stock price?','₱60',['₱2.40','₱17','₱0.42'],'Price = EPS × P/E.'],
+['D','Next year FCF = ₱10M, WACC 10%, constant growth 4%. Debt ₱40M; 10M shares. Value per share?','₱12.67',['₱16.67','₱10.00','₱6.67'],'Firm value = 10 ÷ 0.06 = 166.67M; equity = 126.67M; ÷ 10M = ₱12.67.'],
+['M','In a constant growth model, the stock price is expected to grow at:','The dividend growth rate, g',['The required return','Zero','The dividend yield'],'P₁ = P₀ × (1 + g).'],
+['M','Stock price is ₱30 and g = 5%. Expected price one year from now?','₱31.50',['₱30.00','₱33.00','₱31.00'],'30 × 1.05.'],
+['D','Holding all else constant, if a firm\'s beta INCREASES, its stock price will:','Decrease, because the required return rises',['Increase','Stay the same','Double'],'Higher risk → higher rs → lower present value.'],
+['D','A stock\'s intrinsic value is ₱30 but it trades at ₱25. An analyst would conclude it is:','Undervalued; a buy',['Overvalued; a sell','Fairly priced','Worthless'],'Market price < intrinsic value.'],
+['M','The constant growth model CANNOT be used when:','g ≥ rs',['g < rs','The dividend is positive','The firm is mature'],'The denominator would be zero or negative.'],
+['M','In market equilibrium:','Expected return equals required return',['Price equals par value','Dividends equal earnings','Beta equals one'],'Otherwise investors buy/sell until they match.'],
+]},
+{t:'Commercial Banks & Other Lending Institutions', items:5, q:[
+['E','The largest source of funds for commercial banks is typically:','Deposits',['Stock issuance','Central bank loans','Retained earnings'],'Banks borrow short (deposits) and lend long (loans).'],
+['E','A bank\'s primary use of funds is:','Loans',['Buildings','Dividends','Tax payments'],'Loans are the main earning asset.'],
+['M','A universal bank (expanded commercial bank) in the Philippines can:','Perform commercial banking AND investment house functions',['Only accept deposits','Only make agricultural loans','Only issue currency'],'Universal banks have broader powers, including underwriting and equity investments.'],
+['M','The PDIC maximum deposit insurance coverage per depositor per bank (as raised in 2025) is:','₱1,000,000',['₱500,000','₱250,000','₱2,000,000'],'PDIC doubled the coverage from ₱500,000 to ₱1M effective March 2025.'],
+['M','Interest income ₱80M, interest expense ₱50M, earning assets ₱1,000M. Net interest margin?','3%',['8%','5%','13%'],'(80 − 50) ÷ 1,000 = 3%.'],
+['M','ROA is 1.2% and the equity multiplier is 10. ROE?','12%',['1.2%','10%','8.3%'],'ROE = ROA × equity multiplier.'],
+['D','Rate-sensitive assets ₱300M; rate-sensitive liabilities ₱400M. If interest rates RISE, net interest income will:','Decrease (negative gap)',['Increase','Stay the same','Become zero'],'Gap = −100M; liability costs reprice up more than asset yields.'],
+['M','Deposit insurance can create moral hazard because:','Insured depositors have less incentive to monitor bank risk, so banks may take on more risk',['It eliminates bank failures','It raises deposit rates','It requires banks to hold 100% reserves'],'The safety net reduces market discipline.'],
+['M','Thrift banks primarily serve:','Savings mobilization and loans to small businesses and households',['Large multinational corporations only','Government agencies only','Stock exchange trading'],'Savings and mortgage banks, private development banks, etc.'],
+['E','Rural banks mainly provide credit to:','Farmers and rural enterprises',['Foreign governments','Stock brokers','Insurance companies'],'They promote countryside development.'],
+['M','Basel capital standards require banks to maintain:','Minimum capital relative to risk-weighted assets',['Maximum deposits','Fixed interest rates','Zero loans to firms'],'BSP requires a CAR of at least 10% (above Basel\'s 8%).'],
+['D','Banks face liquidity risk mainly because:','They fund long-term, illiquid loans with short-term deposits that can be withdrawn',['They hold too much cash','They issue no deposits','Interest rates never change'],'Maturity mismatch.'],
+['E','A loan is "non-performing" when:','Payments are past due beyond the regulatory threshold (e.g., 90 days)',['It is fully paid','It has a low interest rate','It is collateralized'],'NPL ratios signal asset quality.'],
+['M','Credit cooperatives and finance companies are examples of:','Non-bank lending institutions',['Central banks','Stock exchanges','Government bureaus'],'They lend but don\'t take demand deposits like banks.'],
+['D','A bank\'s required reserves are ₱20M on deposits of ₱200M, and it holds ₱30M in reserves. Its excess reserves are:','₱10M',['₱30M','₱20M','₱50M'],'Excess = actual − required = 30 − 20.'],
+]},
+{t:'Foreign Exchange, Multinational Finance & Derivatives', items:7, q:[
+['E','A quote of ₱56.00 per US$1 is a:','Direct quote (from the Philippine perspective)',['Indirect quote','Cross rate','Forward premium'],'Home currency per unit of foreign currency.'],
+['M','₱56/$ and ¥150/$. The ₱/¥ cross rate is:','₱0.3733 per ¥1',['₱2.68 per ¥1','₱8,400 per ¥1','₱0.0067 per ¥1'],'56 ÷ 150 = 0.3733.'],
+['M','Spot rate ₱56/$; 1-year forward rate ₱57.12/$. The dollar is trading at a forward:','Premium of 2%',['Discount of 2%','Premium of 1.12%','Discount of 1.12%'],'(57.12 − 56) ÷ 56 = 2% premium on the dollar (the peso is at a discount).'],
+['D','Spot ₱56/$; PH interest rate 6%; US interest rate 4%. The 1-year forward rate under interest rate parity:','₱57.08',['₱54.94','₱56.00','₱59.36'],'F = 56 × 1.06 ÷ 1.04 = ₱57.08.'],
+['D','Spot ₱56/$; expected PH inflation 5%, US inflation 2%. Expected spot in one year under relative PPP:','₱57.65',['₱54.40','₱56.00','₱58.80'],'56 × 1.05 ÷ 1.02 = ₱57.65. Higher inflation → the currency depreciates.'],
+['M','A Philippine exporter will receive $100,000 in 90 days. To hedge, it should:','Sell dollars forward',['Buy dollars forward','Buy a dollar call option only','Do nothing'],'It locks in the peso value of the receivable.'],
+['M','The exporter sells $100,000 forward at ₱56.50. Pesos to be received at maturity:','₱5,650,000',['₱5,600,000','₱5,665,000','₱56,500'],'100,000 × 56.50.'],
+['M','Compared with forward contracts, futures contracts are:','Standardized, exchange-traded and marked to market daily',['Customized and traded OTC','Never settled','Free of margin requirements'],'Forwards are custom and OTC.'],
+['M','Call option: strike ₱50, premium ₱4. At expiration the stock is ₱60. Holder\'s profit per share:','₱6',['₱10','₱4','₱14'],'Payoff 10 − premium 4 = ₱6.'],
+['M','Put option: strike ₱50, premium ₱3. At expiration the stock is ₱42. Holder\'s profit per share:','₱5',['₱8','₱3','(₱3)'],'Payoff 8 − premium 3 = ₱5.'],
+['E','An interest rate swap typically involves exchanging:','Fixed-rate interest payments for floating-rate payments on a notional principal',['Currencies at the spot rate only','Stocks for bonds','Principal amounts every month'],'Notional principal isn\'t exchanged in a plain vanilla swap.'],
+['M','Exposure arising from converting foreign subsidiaries\' financial statements into the parent\'s currency is:','Translation exposure',['Transaction exposure','Economic exposure','Credit exposure'],'Transaction = specific contracts; economic = long-run cash flows.'],
+['M','If the Philippine peso APPRECIATES against the dollar, Philippine exporters generally:','Are hurt, because their dollar sales convert into fewer pesos',['Benefit','Are unaffected','Pay lower taxes'],'A strong peso hurts exporters and OFW families; it helps importers.'],
+['D','Covered interest arbitrage is profitable when:','Interest rate parity does not hold',['IRP holds exactly','Spot and forward rates are equal','Interest rates are equal'],'Arbitrageurs exploit deviations until parity is restored.'],
+['E','Dollar-denominated deposits held in banks OUTSIDE the United States are called:','Eurodollars',['Petrodollars','Yankee bonds','Samurai bonds'],'The Eurocurrency market.'],
+]},
+{t:'Other Financial Institutions & FinTech', items:8, q:[
+['E','A mutual fund\'s price per share is based on its:','Net asset value (NAV)',['Par value','Book value of equity only','Last dividend'],'NAV = (assets − liabilities) ÷ shares outstanding.'],
+['M','A fund has assets of ₱50M, liabilities of ₱2M and 4M shares outstanding. NAV per share?','₱12.00',['₱12.50','₱11.50','₱13.00'],'(50 − 2) ÷ 4.'],
+['M','An investor puts ₱100,000 into a fund with a 2% front-end load. Amount actually invested?','₱98,000',['₱100,000','₱102,000','₱96,000'],'The load is deducted upfront.'],
+['E','Firms that help companies issue new securities by buying and reselling them are:','Investment banks / underwriters',['Credit unions','Pension funds','Pawnshops'],'Underwriting and advisory services.'],
+['M','In a FIRM COMMITMENT underwriting, the risk of unsold shares is borne by the:','Underwriter',['Issuing company','SEC','Stock exchange'],'In a best-efforts deal, the issuer bears the risk.'],
+['M','Offer price ₱20; issuer nets ₱18.80 per share; 5M shares sold. Total underwriting spread?','₱6,000,000',['₱1,200,000','₱94,000,000','₱100,000,000'],'(20 − 18.80) × 5M.'],
+['M','Under the Philippine REIT Act (RA 9856), a REIT must distribute at least:','90% of its distributable income as dividends',['50% of net income','100% of revenue','10% of assets'],'This is the key condition for REIT tax treatment.'],
+['E','Which is a FinTech example in the Philippines?','E-wallets such as GCash and Maya',['Paper passbook savings only','Physical stock certificates','Barter trading'],'Digital payments and lending platforms.'],
+['M','Peer-to-peer (P2P) lending platforms:','Match individual lenders directly with borrowers online',['Are central banks','Only issue government bonds','Are insurance companies'],'Disintermediation via technology.'],
+['M','Crowdfunding allows:','A business or project to raise small amounts from many investors, typically online',['Only banks to lend','Only government borrowing','Companies to avoid all regulation'],'Regulated in the PH by SEC crowdfunding rules.'],
+['M','A "regulatory sandbox" lets:','FinTech firms test innovative products under regulator supervision with relaxed rules',['Banks avoid all regulation permanently','Investors trade without brokers','The BSP print money'],'Used by the BSP to encourage innovation safely.'],
+['D','Pension funds are well suited to invest in long-term assets like stocks and bonds because:','Their liabilities (benefit payouts) are long-term and predictable',['They must hold only cash','They take demand deposits','They are prohibited from holding bonds'],'Matching asset and liability durations.'],
+['E','Robo-advisors are:','Automated, algorithm-based investment advisory platforms',['Bank tellers','Central bank officers','Mutual fund trustees'],'Low-cost digital portfolio management.'],
+['M','Blockchain technology is best described as:','A distributed, tamper-resistant digital ledger of transactions',['A type of bank account','A government bond','A credit rating'],'It is the foundation of cryptocurrencies.'],
+['D','Venture capital firms typically invest in:','Early-stage, high-growth private companies in exchange for equity',['Treasury bills only','Large mature listed firms only','Government agencies'],'High risk, high potential return.'],
+]},
+]});
+
+SUBJECTS.push({
+id:'valmet', name:'ValMet', code:'MA 3103', full:'Valuation Concepts & Methods', emoji:'💎', color:'#8e44ad',
+topics:[
+{t:'Intro to Business Valuation & the Market Approach', items:3, q:[
+['E','The fundamental principle of valuation is that an asset\'s value equals:','The present value of the future benefits (cash flows) it is expected to generate',['Its historical cost','Its book value always','The amount the owner paid for it'],'Value is forward-looking.'],
+['E','The market approach values a business by:','Comparing it with similar companies or transactions using valuation multiples',['Discounting its future cash flows','Summing the fair values of its assets less liabilities','Using its historical cost'],'Two methods: comparable companies and comparable transactions.'],
+['E','The value a specific buyer would pay based on their own synergies and requirements is:','Investment value',['Fair market value','Liquidation value','Book value'],'FMV is to a hypothetical typical buyer; investment value is buyer-specific.'],
+['M','Peers trade at an average P/E of 15. The target\'s EPS is ₱4. Estimated value per share:','₱60',['₱3.75','₱19','₱0.27'],'15 × 4.'],
+['M','Target EBITDA ₱50M; comparable EV/EBITDA multiple 8x; net debt ₱120M. Equity value:','₱280M',['₱400M','₱520M','₱170M'],'EV = 400M; equity = EV − net debt = 280M.'],
+['M','Enterprise value is best described as:','Market value of equity + debt − cash (value of operations to all capital providers)',['Market value of equity only','Book value of total assets','Net income × P/E'],'EV belongs to both debt and equity holders.'],
+['M','Book value per share is ₱20 and the comparable P/B multiple is 1.5x. Estimated value per share:','₱30',['₱13.33','₱21.50','₱20'],'1.5 × 20.'],
+['M','Values from the comparable TRANSACTIONS method are usually higher than from the comparable COMPANIES method because transaction prices include:','A control premium',['A marketability discount','Lower synergies','Only minority interests'],'Acquirers pay extra for control.'],
+['D','A common error is applying a P/E multiple to EBITDA. This is wrong because:','An equity multiple must be matched with an equity-level metric (EPS/net income), not an enterprise-level metric',['P/E can only be used for banks','EBITDA is always negative','The market approach forbids multiples'],'Match numerator and denominator: equity ↔ equity, enterprise ↔ enterprise.'],
+['M','For a young firm with negative earnings, which multiple is MOST usable?','Price-to-sales (or EV/Sales)',['P/E','PEG ratio','Dividend yield'],'Revenue is still positive.'],
+['E','Which is a source of valuation bias?','The analyst\'s preconceptions or who is paying for the valuation',['Using reliable data','Cross-checking methods','Using market inputs'],'Bias creeps in through the analyst and the client.'],
+['M','A discount for lack of marketability is applied because:','Shares that cannot be readily sold are worth less than freely traded shares',['Public shares are illiquid','Control shares are worth less','Taxes are high'],'It usually applies to private company valuations.'],
+['D','The market approach is LEAST reliable when:','There are few truly comparable companies or transactions',['There is an active market for similar firms','Multiples are consistent across peers','Peers have similar growth and risk'],'Comparability is the whole game.'],
+['E','Liquidation value assumes the business will:','Cease operations and sell its assets separately',['Continue operating indefinitely','Be merged','Be listed on the exchange'],'The opposite of the going-concern premise.'],
+['M','A role of business valuation in corporate finance is to:','Guide decisions such as acquisitions, capital raising and investment',['Replace the financial statements','Eliminate risk','Set tax rates'],'Valuation supports strategic and financing decisions.'],
+]},
+{t:'Income Approach', items:3, q:[
+['E','The income approach values a business by:','Discounting expected future cash flows (or income) to present value',['Using peer multiples','Summing asset fair values','Using historical cost'],'Also called the DCF approach.'],
+['M','NI ₱100M; depreciation ₱20M; capex ₱40M; increase in NWC ₱10M; net borrowing ₱15M. FCFE:','₱85M',['₱70M','₱100M','₱65M'],'FCFE = NI + D&A − capex − ΔNWC + net borrowing = 100 + 20 − 40 − 10 + 15.'],
+['D','EBIT ₱200M; tax 30%; D&A ₱30M; capex ₱50M; increase in NWC ₱20M. FCFF:','₱100M',['₱140M','₱160M','₱110M'],'EBIT(1 − t) = 140; + 30 − 50 − 20 = ₱100M.'],
+['M','FCFF should be discounted at:','The weighted average cost of capital (WACC)',['The cost of equity','The risk-free rate','The cost of debt only'],'FCFF → WACC; FCFE → cost of equity.'],
+['D','Equity weight 60% at 12%; debt weight 40% at 8% pre-tax; tax rate 30%. WACC:','9.44%',['10.40%','9.20%','11.04%'],'0.6 × 12% + 0.4 × 8% × (1 − 0.30) = 7.2% + 2.24%.'],
+['M','rRF 5%, beta 1.5, market return 11%. Cost of equity (CAPM):','14%',['16.5%','11%','9%'],'5% + 1.5 × (11% − 5%).'],
+['D','Year-5 FCF ₱100M; long-term growth 3%; discount rate 9%. Terminal value at end of Year 5:','₱1,716.67M',['₱1,666.67M','₱1,111.11M','₱1,144.44M'],'TV = 100 × 1.03 ÷ (0.09 − 0.03). Use NEXT year\'s cash flow.'],
+['M','Mid-period discounting assumes cash flows are received:','Evenly through the year (on average at mid-year)',['At the start of each year','At the end of each year','Only at maturity'],'Discount factor = (1 + r)^(t − 0.5), which gives a slightly higher value.'],
+['M','The Arbitrage Pricing Theory (APT) differs from CAPM because it:','Uses multiple systematic risk factors',['Uses no risk factors','Ignores the risk-free rate','Uses only firm-specific risk'],'CAPM has a single factor: the market.'],
+['E','Dividends as the measure of expected cash flow are most appropriate for:','Firms with stable, predictable dividend policies tied to earnings',['Start-ups that pay no dividends','Firms in liquidation','Firms with negative earnings'],'Otherwise, use FCFE or FCFF.'],
+['D','A common error in the income approach is:','Discounting FCFE using WACC (cash-flow/discount-rate mismatch)',['Matching FCFF with WACC','Using CAPM for the cost of equity','Using consistent nominal inputs'],'Always pair the cash flow with the right rate.'],
+['M','Discounting NOMINAL cash flows requires:','A nominal discount rate',['A real discount rate','A zero discount rate','The inflation rate only'],'Keep inflation treatment consistent.'],
+['E','The income approach is most appropriate when:','Future cash flows can be reasonably forecast',['The firm is being liquidated','No forecasts are available','Only book values are known'],'Garbage forecasts in, garbage value out.'],
+['M','Value of the firm from FCFF less the market value of debt equals:','Value of equity',['Enterprise value','Terminal value','Book value'],'Equity = firm value − debt.'],
+['D','Interest expense is NOT deducted in computing FCFF because:','FCFF is the cash flow available to ALL capital providers; financing costs are captured in WACC',['Interest is not a real cost','Interest is always zero','It is deducted twice later'],'Deducting it would double-count the cost of debt.'],
+]},
+{t:'Asset-Based Approach', items:3, q:[
+['E','The asset-based approach values a business as:','Fair value of assets less fair value of liabilities',['Present value of future cash flows','Net income × P/E','Market cap of peers'],'Also called the adjusted net asset method.'],
+['E','Under the GOING CONCERN premise, assets are valued assuming:','The business will continue operating',['Assets will be sold piecemeal','The firm will merge','Only cash counts'],'The opposite is the liquidation premise.'],
+['M','Assets at fair value ₱50M; liabilities at fair value ₱30M. Adjusted net asset value:','₱20M',['₱80M','₱50M','₱30M'],'50 − 30.'],
+['D','Liquidation: assets realizable at ₱40M; liquidation costs ₱2M; liabilities ₱30M. Liquidation value of equity:','₱8M',['₱10M','₱12M','₱18M'],'40 − 2 − 30 = ₱8M.'],
+['M','The asset-based approach is most appropriate for:','Holding companies, asset-heavy firms, or firms facing liquidation',['High-growth tech start-ups','Service firms with few tangible assets','Brand-driven consumer companies'],'Value is in the assets, not future earnings.'],
+['D','A key limitation of the asset-based approach for a profitable going concern is that it:','May ignore unrecorded intangibles and goodwill (earning power)',['Overstates cash flows','Uses too many multiples','Always gives the highest value'],'Assets alone miss the value of the business\'s ability to earn.'],
+['M','A common error in applying the asset-based approach is:','Using book values instead of fair values',['Adjusting assets to fair value','Including contingent liabilities','Considering off-balance sheet items'],'Book ≠ fair value.'],
+['M','In the liquidation premise, which cost must be deducted?','Costs of disposing of the assets',['Future capex','Expected synergy costs','Marketing costs for new products'],'Brokers\' fees, severance and similar costs.'],
+['E','Which premise usually produces a LOWER value?','Liquidation (especially forced liquidation)',['Going concern','Investment value','Synergistic value'],'Fire sales destroy value.'],
+['M','Off-balance-sheet liabilities (e.g., pending lawsuits) under the asset-based approach should be:','Identified and deducted at fair value',['Ignored','Added to assets','Counted only if paid'],'They reduce net asset value.'],
+['D','A firm\'s adjusted net asset value is ₱500M, but its DCF value is ₱800M. The ₱300M difference most likely reflects:','Goodwill / intangible earning power not captured in individual assets',['An error in the DCF','Liquidation costs','Overvalued liabilities'],'Earning power above a normal return on the assets.'],
+['E','Replacement cost of an asset is:','The cost to replace it with an asset of equivalent utility today',['Its historical cost','Its liquidation price','Its book value'],'Used in the cost approach.'],
+['M','When might the liquidation value EXCEED the going-concern value?','When the business earns less than its cost of capital and its assets are worth more sold off',['Always','Never','When growth is high'],'Then shutting down may be optimal.'],
+['M','Under the asset-based approach, inventory should generally be measured at:','Fair value / net realizable value',['Original cost always','Zero','Selling price without costs'],'Consistent with fair value adjustments.'],
+['D','Investment property carried at ₱10M with a fair value of ₱14M. Adjusted net assets will:','Increase by ₱4M (before tax effects)',['Decrease by ₱4M','Stay the same','Increase by ₱14M'],'Restate each asset to fair value.'],
+]},
+{t:'Fair Value Accounting (PFRS 13)', items:2, q:[
+['E','Under PFRS 13, fair value is:','The price received to sell an asset or paid to transfer a liability in an orderly transaction between market participants at the measurement date',['The entry price paid for an asset','Historical cost less depreciation','Value in use to the entity'],'It is an EXIT price, from a market participant\'s perspective.'],
+['E','Level 1 inputs are:','Quoted prices in active markets for identical assets or liabilities',['Unobservable inputs','Quoted prices for similar assets','Management estimates'],'The most reliable.'],
+['M','Quoted prices for SIMILAR assets in active markets are:','Level 2 inputs',['Level 1 inputs','Level 3 inputs','Not used'],'Observable, but not for an identical item.'],
+['M','Unobservable inputs, such as an entity\'s own cash-flow projections, are:','Level 3 inputs',['Level 1','Level 2','Prohibited'],'Lowest priority in the hierarchy.'],
+['M','A fair value measurement is categorized in the hierarchy based on:','The lowest-level input that is significant to the entire measurement',['The highest-level input used','Management\'s preference','The asset\'s cost'],'One significant Level 3 input → Level 3.'],
+['D','No principal market. Market A: price 100, transaction cost 6, transport 4. Market B: price 105, transaction cost 10, transport 4. Fair value:','101',['96','91','90'],'Most advantageous market: A nets 90, B nets 91 → B. FV = 105 − 4 transport = 101. Transaction costs are NOT deducted from FV.'],
+['M','When determining fair value, transaction costs are:','Used to identify the most advantageous market but not deducted from fair value',['Always deducted','Always added','Ignored completely'],'Transport costs ARE deducted if location is a characteristic.'],
+['M','For non-financial assets, fair value is based on the asset\'s:','Highest and best use by market participants',['Current use by the entity, always','Lowest possible use','Historical use'],'Physically possible, legally permissible, financially feasible.'],
+['E','The three valuation techniques recognized by PFRS 13 are:','Market, income and cost approaches',['Book, tax and cash','Historical, current and future','FIFO, LIFO and average'],'Same three approaches as in business valuation.'],
+['M','Fair value measurement assumes the transaction occurs in:','The principal market, or in its absence, the most advantageous market',['Any market the entity chooses','The smallest market','The entity\'s own records'],'Principal = greatest volume and activity.'],
+['D','Valuation techniques should maximize the use of:','Relevant observable inputs and minimize unobservable inputs',['Unobservable inputs','Management judgment only','Historical cost'],'This is why the hierarchy exists.'],
+['M','The fair value of a liability reflects:','Non-performance risk, including the entity\'s own credit risk',['Only the face amount','Only the interest rate','The entity\'s intention to settle'],'It assumes transfer, not settlement.'],
+['E','"Market participants" are buyers and sellers who are:','Independent, knowledgeable, able and willing to transact',['Related parties','Forced sellers','Regulators'],'Hypothetical arm\'s-length parties.'],
+['M','A forced liquidation or distress sale is:','Not an orderly transaction, so it does not represent fair value',['The best evidence of fair value','Always Level 1','Required under PFRS 13'],'An orderly transaction assumes usual marketing activities.'],
+['D','An entity uses a DCF model with observable interest rates but significant unobservable long-term growth assumptions. The measurement is:','Level 3',['Level 1','Level 2','Not a fair value'],'A significant unobservable input drives the level.'],
+]},
+{t:'Mergers & Acquisitions', items:2, q:[
+['E','A merger between two firms in the SAME industry and at the same stage of production is a:','Horizontal merger',['Vertical merger','Conglomerate merger','Congeneric spin-off'],'Vertical = different stages of the supply chain; conglomerate = unrelated businesses.'],
+['M','Firm A is worth ₱300M and Firm B ₱150M on their own; combined they are worth ₱500M. Synergy:','₱50M',['₱500M','₱450M','₱150M'],'500 − (300 + 150).'],
+['M','The target\'s share price is ₱30 and the acquirer\'s is ₱50. A share-for-share exchange ratio at market price:','0.6 acquirer share per target share',['1.67','0.4','1.0'],'30 ÷ 50.'],
+['D','A: NI ₱100M, 50M shares. B: NI ₱30M, 20M shares. Exchange ratio 0.5. Combined EPS with no synergies:','₱2.17',['₱2.00','₱1.86','₱2.60'],'New shares = 10M; total 60M shares; EPS = 130 ÷ 60.'],
+['M','A leveraged buyout (LBO) is an acquisition financed mainly with:','Debt',['Equity only','Government grants','Retained earnings only'],'The target\'s assets/cash flows often secure the debt.'],
+['M','A "poison pill" is a:','Takeover defense that makes the target costly to acquire',['Type of merger synergy','Tax on mergers','Form of consideration'],'E.g., rights to buy shares at a deep discount.'],
+['D','Value of target standalone ₱150M; synergies ₱50M; price paid ₱180M. NPV of the acquisition to the acquirer:','₱20M',['₱50M','(₱30M)','₱200M'],'(150 + 50) − 180.'],
+['M','The "hubris hypothesis" suggests acquirers:','Overpay because managers overestimate their ability to create value',['Always create value','Underpay targets','Avoid acquisitions'],'Winner\'s curse.'],
+['E','A spin-off is when a company:','Distributes shares of a subsidiary to its own shareholders, creating a separate company',['Buys a competitor','Issues bonds','Merges with its supplier'],'A form of divestiture.'],
+['M','A tender offer is:','A public offer to buy shares directly from the target\'s shareholders',['A loan to the target','A proxy fight','A dividend'],'Often used in hostile takeovers.'],
+['M','Paying with STOCK rather than cash means the target\'s shareholders:','Share in the post-merger risks and synergies',['Get guaranteed value','Lose all ownership','Pay the acquirer'],'Cash = certainty; stock = shared upside and downside.'],
+['M','In Rappaport\'s shareholder value analysis, the value drivers include:','Sales growth, operating margin, tax rate, investment in working capital and fixed assets, cost of capital and forecast period',['Only dividends','Only market share','Only stock price'],'These drive free cash flows.'],
+['D','When valuing a target for an acquisition, the appropriate discount rate should reflect:','The risk of the target\'s cash flows (the target\'s cost of capital)',['The acquirer\'s cost of capital regardless of risk','The risk-free rate','Zero, because synergies are certain'],'Risk belongs to the cash flows being valued.'],
+['E','Post-merger integration refers to:','Combining the operations, systems and cultures of the merged firms',['Negotiating the price','Filing for bankruptcy','Issuing an IPO'],'Many deals fail here.'],
+['M','A joint venture differs from a merger because:','Separate firms combine resources for a specific purpose while remaining independent',['One firm disappears','It always involves cash only','It is a hostile takeover'],'Limited scope, shared control.'],
+]},
+{t:'Impairment Testing for Goodwill & Purchase Price Allocation', items:4, q:[
+['E','Goodwill acquired in a business combination is tested for impairment:','At least annually, and whenever there is an indication of impairment',['Only when sold','Every 5 years','Never'],'Goodwill is not amortized under PFRS.'],
+['E','Recoverable amount is the HIGHER of:','Fair value less costs of disposal and value in use',['Cost and fair value','Book value and market value','Value in use and replacement cost'],'Compare the carrying amount with the recoverable amount.'],
+['M','Goodwill is allocated for impairment testing to:','Cash-generating units (CGUs) expected to benefit from the combination',['Individual assets','The parent only','Equity accounts'],'Goodwill does not generate cash flows on its own.'],
+['M','CGU carrying amount ₱1,000 (including goodwill ₱200); recoverable amount ₱850. Goodwill after impairment:','₱50',['₱200','₱0','₱150'],'Impairment 150 is allocated to goodwill first: 200 − 150 = ₱50.'],
+['D','CGU carrying amount ₱1,000 (goodwill ₱200; other assets ₱800); recoverable amount ₱700. Impairment allocated to OTHER assets:','₱100',['₱300','₱0','₱200'],'Impairment 300: goodwill absorbs 200, the remaining 100 goes pro rata to other assets.'],
+['E','A goodwill impairment loss:','Can never be reversed',['Can be reversed in later periods','Is recognized in OCI','Is amortized'],'PAS 36 prohibits reversal for goodwill.'],
+['M','Value in use cash flow projections should EXCLUDE:','Financing cash flows, income taxes, and future restructurings not yet committed',['Cash inflows from continuing use','Maintenance capex','Disposal proceeds at end of life'],'Assess the asset in its current condition.'],
+['M','The discount rate used for value in use is a:','Pre-tax rate reflecting current market assessments of time value and asset-specific risks',['Post-tax rate always','Risk-free rate','Borrowing rate'],'Pre-tax cash flows → pre-tax rate.'],
+['M','Consideration ₱800; NCI at fair value ₱200; fair value of identifiable net assets ₱850. Goodwill:','₱150',['₱50','₱200','₱(50) bargain purchase'],'800 + 200 − 850.'],
+['M','If the fair value of identifiable net assets exceeds the consideration plus NCI, the acquirer recognizes:','A gain on bargain purchase in profit or loss',['Negative goodwill as a liability','Goodwill','A deferred credit'],'Reassess first, then recognize the gain.'],
+['D','Parent owns 80%; NCI measured at its proportionate share of net assets; goodwill attributable to the parent ₱160. For impairment testing, notional total goodwill (gross-up) is:','₱200',['₱160','₱128','₱192'],'160 ÷ 80% = ₱200, because NCI goodwill was not recognized.'],
+['M','Purchase price allocation (PPA) is the process of:','Assigning the consideration to identifiable assets and liabilities at fair value, with the residual as goodwill',['Splitting dividends','Allocating taxes','Determining the share price'],'Required by PFRS 3.'],
+['D','Relief-from-royalty: forecast revenue ₱10M; royalty rate 5%; tax rate 30%. After-tax royalty savings per year:','₱350,000',['₱500,000','₱150,000','₱3,000,000'],'10M × 5% = 500,000 × (1 − 0.30) = ₱350,000, then discount to PV.'],
+['M','The multi-period excess earnings method (MPEEM) is typically used to value:','The primary intangible asset that drives the business (e.g., customer relationships)',['Land','Cash','Inventory'],'Earnings left after contributory asset charges.'],
+['E','To be recognized separately from goodwill, an intangible asset must be:','Identifiable: separable or arising from contractual/legal rights',['Internally generated','Unrecorded','Worth more than ₱1M'],'Otherwise it is subsumed in goodwill.'],
+]},
+{t:'Basic Concepts of Equity Valuation', items:4, q:[
+['E','Intrinsic value is:','The value of an asset based on a complete understanding of its investment characteristics',['The current market price','Book value per share','The par value'],'Mispricing = intrinsic value − market price.'],
+['E','Absolute valuation models (e.g., DCF) estimate value:','From the asset\'s own expected cash flows',['Relative to peers','Using only market prices','From historical cost'],'Relative models compare with peers.'],
+['M','A stock\'s estimated intrinsic value is ₱80 and its market price is ₱70. The stock appears:','Undervalued by ₱10',['Overvalued by ₱10','Fairly valued','Worthless'],'IV > price → potential buy.'],
+['M','The going-concern assumption in equity valuation means:','The company will continue operating for the foreseeable future',['The company will be liquidated','The company will be acquired','The company has no debt'],'Most equity valuations use it.'],
+['M','Residual income model: BV per share ₱50, ROE 14%, cost of equity 10%. Next-year residual income per share:','₱2.00',['₱7.00','₱5.00','₱0.40'],'(14% − 10%) × 50 = ₱2.'],
+['M','Which valuation model is best for a company that pays no dividends but has positive, predictable free cash flow?','Free cash flow (DCF) model',['Dividend discount model','Liquidation model only','P/B with negative book value'],'DDM needs dividends.'],
+['E','Fundamental analysis involves:','Analyzing financial statements, industry and economic conditions to estimate value',['Studying past price charts only','Random stock picking','Following insiders only'],'The basis for intrinsic value.'],
+['D','Sum-of-the-parts valuation is most useful for:','Conglomerates with distinct business segments',['Single-product start-ups','Firms in liquidation only','Banks only'],'Value each division separately, then add them up.'],
+['M','When is the dividend discount model MOST appropriate?','The firm pays dividends linked to its earnings capacity and the investor takes a minority perspective',['The firm pays no dividends','The investor seeks control','Dividends are erratic'],'A minority investor only receives dividends.'],
+['M','Equity valuation from a CONTROL perspective favors which cash flow measure?','Free cash flow, because a controlling owner can redirect cash flows',['Dividends','Coupon payments','Accounting income only'],'Control lets you change the dividend policy.'],
+['E','An analyst\'s estimate that a stock is worth more than its price may be wrong if:','The market has information or a risk assessment the analyst lacks',['The market is always wrong','Intrinsic value never changes','Prices are fixed'],'Be humble about mispricing.'],
+['D','Which situation makes the going-concern assumption questionable?','Recurring losses, negative working capital and debt defaults',['Steady profits','Low leverage','Growing market share'],'Then liquidation value may be relevant.'],
+['M','Relative valuation implicitly assumes:','The comparable firms are, on average, fairly valued by the market',['All peers are undervalued','Markets are inefficient','Cash flows are irrelevant'],'Prices are judged against peer prices.'],
+['E','The difference between a stock\'s market value and its book value often reflects:','Expected future earnings and unrecorded intangibles',['Accounting errors','Dividend payments','Interest rates only'],'Market looks forward; books look backward.'],
+['M','Which is NOT one of the major categories of equity valuation models?','Historical cost model',['Present value models','Multiplier (market) models','Asset-based models'],'Historical cost is an accounting base, not a valuation model.'],
+]},
+{t:'Equity Valuation 1: Balance Sheet Method', items:5, q:[
+['E','The balance sheet method values equity based on:','The company\'s assets and liabilities (book, adjusted, liquidation or replacement value)',['Future dividends','Peer P/E','Stock price charts'],'It is a static, asset-based view.'],
+['M','Total equity ₱120M including preferred stock of ₱20M; 5M common shares. Book value per common share:','₱20',['₱24','₱4','₱25'],'(120 − 20) ÷ 5.'],
+['M','Book equity ₱100M. Adjustments: land fair value exceeds book by ₱30M; receivables overstated by ₱5M. Adjusted book value:','₱125M',['₱135M','₱95M','₱130M'],'100 + 30 − 5.'],
+['M','Tobin\'s Q is:','Market value of assets ÷ replacement cost of assets',['Book value ÷ market value','Net income ÷ equity','Dividends ÷ price'],'Q > 1: firm is worth more than it costs to rebuild.'],
+['M','Market value ₱150M; replacement cost ₱120M. Tobin\'s Q:','1.25',['0.80','30','1.50'],'150 ÷ 120.'],
+['E','A major limitation of book value as a measure of equity value is that it:','Is based on historical cost and ignores future earning power',['Uses market prices','Is too forward-looking','Includes goodwill at market value'],'Book ≠ economic value.'],
+['M','Adjusted book value restates assets and liabilities to:','Their fair (market) values',['Historical cost','Tax bases','Zero'],'Captures hidden gains and losses.'],
+['D','Which firm is best valued using a balance-sheet (adjusted net asset) method?','A real estate holding company whose assets are mainly investment property',['A software start-up','A consulting firm','A fast-growing e-commerce platform'],'Assets ≈ business value.'],
+['M','Liquidation value per share is typically:','The lowest value a company\'s equity should be worth (a floor)',['Always higher than market value','The same as book value','Irrelevant'],'A floor for a firm that could be shut down.'],
+['E','Substantial value is another term for:','Replacement value (the investment needed to recreate the company\'s assets)',['Liquidation value','Book value','Dividend value'],'Used in the balance-sheet family of methods.'],
+['D','Book value per share is ₱40 but the stock trades at ₱25. Possible explanation:','The market expects returns below the cost of equity or assets are overstated',['The firm is a high-growth tech firm','The book value is understated','Dividends are high'],'P/B < 1 signals value destruction or overstated assets.'],
+['M','Inflation tends to make historical-cost book values of long-lived assets:','Understated relative to current values',['Overstated','Exactly right','Negative'],'Old costs are in old pesos.'],
+['M','Which items are usually NOT reflected in book value?','Internally generated intangibles like brand and talent',['Cash','Receivables','Inventory'],'These can be the biggest value drivers.'],
+['E','Book value of equity equals:','Total assets − total liabilities (per books)',['Market cap','Revenue − expenses','Total assets only'],'The accounting identity.'],
+['D','Equity ₱200M; preferred stock at liquidation value ₱30M; dividends in arrears ₱5M; 10M common shares. Book value per common share:','₱16.50',['₱17.00','₱20.00','₱16.00'],'(200 − 30 − 5) ÷ 10 = ₱16.50.'],
+]},
+{t:'Equity Valuation 2: DCF Method', items:5, q:[
+['E','The DCF method values equity as:','The present value of expected future cash flows to equity (or firm value less debt)',['Book value','Peer multiples','Liquidation value'],'Intrinsic, forward-looking.'],
+['M','FCFE₀ ₱10M; growth 4% forever; cost of equity 12%. Equity value:','₱130M',['₱125M','₱83.3M','₱86.7M'],'FCFE₁ = 10.4; 10.4 ÷ (0.12 − 0.04) = ₱130M.'],
+['M','FCFF Year 1 ₱100; Year 2 ₱110; WACC 10%. PV of these two cash flows:','₱181.82',['₱210.00','₱190.91','₱173.55'],'100/1.1 + 110/1.21 = 90.91 + 90.91.'],
+['M','Terminal value using an exit multiple: Year-5 EBITDA ₱50M × 7x =','₱350M',['₱57M','₱7.14M','₱250M'],'TV = metric × multiple; then discount it to today.'],
+['D','Enterprise value ₱900M; debt ₱300M; cash ₱50M; 25M shares. Value per share:','₱26',['₱36','₱24','₱34'],'Equity = 900 − 300 + 50 = 650; ÷ 25 = ₱26.'],
+['M','In most DCF valuations, the terminal value typically represents:','A large share (often more than half) of total value',['A negligible share','Exactly 10%','Nothing'],'So growth and discount-rate assumptions matter a lot.'],
+['D','If the long-term growth rate assumption is raised while WACC is unchanged, the terminal value will:','Increase',['Decrease','Stay the same','Become negative'],'A smaller (r − g) denominator → higher value.'],
+['M','A two-stage DCF model is appropriate when a firm:','Has an initial high-growth period followed by stable growth',['Has constant growth forever','Has no growth','Is being liquidated'],'Explicit forecast + terminal value.'],
+['E','Sensitivity analysis in DCF shows:','How value changes when key assumptions (growth, WACC) change',['The firm\'s tax liability','Past stock prices','The auditor\'s opinion'],'Ranges, not false precision.'],
+['M','The stable growth rate used in a terminal value should generally NOT exceed:','The long-run nominal growth rate of the economy',['The discount rate by 5%','20%','The current year\'s growth'],'No firm outgrows the economy forever.'],
+['M','Increasing working capital investment, all else equal, will:','Reduce free cash flow',['Increase free cash flow','Have no effect','Increase net income'],'Cash is tied up in receivables and inventory.'],
+['D','A firm\'s cost of equity is 12% and its WACC is 9%. Discounting FCFF at 12% would:','Undervalue the firm',['Overvalue the firm','Give the correct value','Have no effect'],'Too high a rate → too low a value.'],
+['E','In DCF, depreciation is added back to compute FCF because it is:','A non-cash expense',['A cash outflow','A financing cash flow','A tax payment'],'It reduces taxes but doesn\'t use cash.'],
+['M','Equity value from FCFE discounted at the cost of equity should be consistent with:','Firm value from FCFF (at WACC) minus net debt',['Book value','Liquidation value','The P/E multiple'],'Both routes should reach the same answer if assumptions are consistent.'],
+['D','A DCF gives ₱45/share; the stock trades at ₱60. Before concluding it is overvalued, an analyst should FIRST:','Test key assumptions and reconcile with market-implied expectations',['Short the stock immediately','Ignore the DCF','Raise the WACC to 20%'],'Check what the market is pricing in.'],
+]},
+{t:'Equity Valuation 3: Relative Valuation', items:5, q:[
+['E','Relative valuation estimates value by:','Comparing price multiples with those of similar firms',['Discounting dividends','Liquidating assets','Using historical cost'],'Also called the method of comparables.'],
+['M','A stock\'s P/E is 20 and expected EPS growth is 10%. PEG ratio:','2.0',['0.5','200','30'],'20 ÷ 10.'],
+['D','Payout ratio 40%; cost of equity 12%; growth 5%. Justified LEADING P/E:','5.71',['6.00','3.33','8.00'],'Payout ÷ (r − g) = 0.40 ÷ 0.07.'],
+['D','Same data: justified TRAILING P/E:','6.00',['5.71','4.20','7.14'],'Payout × (1 + g) ÷ (r − g) = 0.42 ÷ 0.07.'],
+['D','ROE 15%; growth 5%; cost of equity 10%. Justified P/B:','2.0',['1.5','3.0','0.5'],'(ROE − g) ÷ (r − g) = 10 ÷ 5.'],
+['M','A trailing P/E uses:','The last 12 months\' EPS',['Next year\'s forecast EPS','Book value','Sales'],'Leading (forward) P/E uses forecast EPS.'],
+['M','When peer multiples include extreme outliers, it is usually better to use the:','Median (or harmonic mean)',['Arithmetic mean','Maximum','Minimum'],'Less distorted by outliers.'],
+['M','Normalizing earnings for a P/E means:','Adjusting for non-recurring items and the business cycle',['Doubling earnings','Using only cash flow','Using book value'],'Reflects sustainable earning power.'],
+['E','EV/Sales is useful for firms with:','Negative earnings but meaningful revenue',['Only positive dividends','No revenue','Stable bond coupons'],'Revenue is rarely negative.'],
+['M','Using the method of FUNDAMENTALS, a multiple is derived from:','The firm\'s own growth, risk and payout characteristics',['Peers\' average multiple','Historical stock price','The industry index'],'Contrast with the method of comparables.'],
+['D','A firm trades at a P/E of 12 while peers average 18. It is undervalued ONLY IF:','Its growth, risk and quality are similar to its peers\'',['Its P/E is lower, by definition','It pays no dividends','It has more debt'],'Differences in fundamentals can justify a lower multiple.'],
+['M','EV/EBITDA is preferred over P/E when comparing firms with different:','Capital structures (leverage) and depreciation policies',['Share prices','Number of employees','Dividend yields'],'EBITDA sits above interest and D&A.'],
+['E','Which multiple is MOST relevant for banks and financial institutions?','Price-to-book (P/B)',['EV/EBITDA','EV/Sales','PEG with negative growth'],'Their assets are mostly marked to market.'],
+['M','A major weakness of relative valuation is that:','If the whole sector is mispriced, the target will be too',['It requires cash-flow forecasts','It is too complex','It ignores market prices'],'Relative ≠ intrinsic.'],
+['D','Peer median EV/EBITDA is 9x; target EBITDA ₱40M; debt ₱100M; cash ₱20M; 10M shares. Value per share:','₱28',['₱36','₱26','₱44'],'EV = 360; equity = 360 − 100 + 20 = 280; ÷ 10 = ₱28.'],
+]},
+{t:'Intro to Options & Option Markets', items:5, q:[
+['E','A call option gives the holder the:','Right, but not the obligation, to BUY the underlying at the strike price',['Obligation to buy','Right to sell','Obligation to sell'],'Put = right to SELL.'],
+['E','An option exercisable only on its expiration date is:','European',['American','Bermudan always','Asian'],'American options can be exercised any time up to expiration.'],
+['E','The seller of an option is called the:','Writer',['Holder','Broker','Clearinghouse'],'The writer receives the premium and has the obligation.'],
+['M','Stock ₱55; call strike ₱50; premium ₱7. Intrinsic value and time value:','Intrinsic ₱5; time value ₱2',['Intrinsic ₱7; time value ₱0','Intrinsic ₱2; time value ₱5','Intrinsic ₱0; time value ₱7'],'IV = 55 − 50 = 5; time value = 7 − 5 = 2.'],
+['M','A put option with strike ₱50 when the stock is ₱45 is:','In the money (intrinsic value ₱5)',['Out of the money','At the money','Worthless'],'Put is ITM when S < K.'],
+['M','The MAXIMUM loss for a call option buyer is:','The premium paid',['Unlimited','The strike price','Zero'],'You can walk away.'],
+['M','The MAXIMUM potential loss for a NAKED call writer is:','Unlimited',['The premium received','The strike price','Zero'],'The stock price has no ceiling.'],
+['M','A covered call consists of:','Owning the stock and writing a call on it',['Buying a put and a call','Shorting the stock and buying a call','Writing a put'],'It generates income and caps the upside.'],
+['M','A protective put consists of:','Owning the stock and buying a put on it',['Writing a put','Shorting a call','Buying two calls'],'Portfolio insurance: sets a floor.'],
+['D','A long straddle (buy a call and a put with the same strike and expiry) profits when:','The stock moves sharply in EITHER direction',['The stock price stays flat','Volatility falls','Interest rates rise'],'A bet on volatility.'],
+['E','Exchange-traded options differ from OTC options because they are:','Standardized and guaranteed by a clearinghouse',['Customized','Riskier for counterparties','Not regulated'],'The clearinghouse removes counterparty risk.'],
+['M','An option that is out of the money at expiration:','Expires worthless',['Must be exercised','Is worth its strike price','Converts into stock'],'No rational holder exercises it.'],
+['M','A put\'s payoff at expiration (ignoring premium) is:','max(0, K − S)',['max(0, S − K)','S − K','K + S'],'A call\'s payoff is max(0, S − K).'],
+['E','The price paid to buy an option is the:','Premium',['Strike price','Exercise date','Margin call'],'Premium = intrinsic + time value.'],
+['D','An investor expecting a stock to FALL moderately and wanting limited risk would:','Buy a put',['Buy a call','Write a put','Buy the stock'],'Limited loss (premium), gains if price drops.'],
+]},
+{t:'Option Valuation', items:5, q:[
+['E','All else equal, the value of a CALL option increases when:','The stock price rises',['The strike price rises','Volatility falls','Time to expiration shortens'],'Call: ↑S, ↓K, ↑σ, ↑T, ↑r.'],
+['M','Higher volatility of the underlying stock:','Increases the value of both calls and puts',['Decreases both','Increases calls only','Decreases puts only'],'More chance of a big payoff, with a limited downside.'],
+['M','Higher interest rates (all else equal):','Increase call values and decrease put values',['Decrease calls, increase puts','Increase both','Have no effect'],'PV of the strike falls.'],
+['M','A larger expected dividend on the underlying stock:','Decreases call value and increases put value',['Increases call value','Has no effect on options','Increases both'],'Dividends drop the stock price.'],
+['D','Put-call parity: S = ₱50; K = ₱50; r = 5% (1 year); call = ₱6. Value of the European put:','₱3.62',['₱6.00','₱8.38','₱1.00'],'P = C + PV(K) − S = 6 + 47.62 − 50 = ₱3.62.'],
+['E','Put-call parity for European options states:','C + PV(K) = P + S',['C = P','C + S = P + K','C − P = K'],'A fiduciary call equals a protective put.'],
+['D','One-period binomial: S = ₱100; u = 1.2; d = 0.8; r = 5%; K = ₱100. Risk-neutral probability of an up move:','0.625',['0.500','0.600','0.750'],'p = (1.05 − 0.8) ÷ (1.2 − 0.8) = 0.25 ÷ 0.40.'],
+['D','Same binomial data: value of the call today:','₱11.90',['₱12.50','₱10.00','₱20.00'],'Cu = 20, Cd = 0; C = 0.625 × 20 ÷ 1.05 = ₱11.90.'],
+['D','Same binomial data: hedge ratio (delta):','0.5',['0.625','1.0','0.2'],'(Cu − Cd) ÷ (Su − Sd) = 20 ÷ 40.'],
+['M','For an American call on a NON-dividend-paying stock, early exercise is:','Never optimal',['Always optimal','Optimal when deep OTM','Required'],'The call is worth more alive than dead, so its value equals the European call.'],
+['M','The lower bound of a European call on a non-dividend stock is:','max(0, S − PV(K))',['K − S','S + K','0 always'],'It can\'t be worth less than this.'],
+['E','Time value of an option is greatest when the option is:','At the money',['Deep in the money','Deep out of the money','Expired'],'Maximum uncertainty about finishing ITM.'],
+['M','As expiration approaches, an option\'s time value:','Decays toward zero',['Increases','Stays constant','Becomes negative'],'Theta decay.'],
+['D','If the market price of a call is below its value implied by put-call parity, an arbitrageur would:','Buy the call and sell the synthetic call (sell the put, short the stock, lend PV of K)',['Sell the call and buy the synthetic call','Do nothing; parity never fails','Buy only the stock'],'Buy the cheap side, sell the expensive side. Synthetic call = P + S − PV(K).'],
+['M','Which factor affects a PUT option\'s value in the SAME direction as a call\'s?','Volatility',['Stock price','Strike price','Interest rate'],'Both like volatility; S, K and r act oppositely.'],
+]},
+{t:'Option Pricing (Black-Scholes-Merton)', items:4, q:[
+['E','The Black-Scholes-Merton model inputs are:','Stock price, strike, time to expiration, risk-free rate and volatility',['Expected return of the stock','The analyst\'s target price','The stock\'s P/E'],'Notably, the stock\'s expected return is NOT an input.'],
+['M','In the BSM model, N(d₁) for a call represents its:','Delta (hedge ratio)',['Theta','Implied volatility','Strike price'],'Change in call value for a ₱1 change in stock price.'],
+['D','S = ₱50; K = ₱50; r = 5% (continuous), T = 1; N(d₁) = 0.60; N(d₂) = 0.50. BSM call value:','₱6.22',['₱5.00','₱7.50','₱30.00'],'C = 50(0.60) − 50e^(−0.05)(0.50) = 30 − 23.78 = ₱6.22.'],
+['M','A BSM model assumption is that:','Stock prices follow a lognormal distribution with constant volatility',['Volatility changes daily','Options are American','Dividends are always paid'],'Also: constant r, frictionless markets, European exercise.'],
+['M','Implied volatility is:','The volatility that makes the model price equal the market price of the option',['Historical standard deviation','The risk-free rate','Beta'],'The market\'s forecast of volatility.'],
+['M','Vega measures the sensitivity of an option\'s price to:','Changes in volatility',['Time','The interest rate','The stock price'],'Theta = time; rho = rate; delta = stock price.'],
+['M','Theta of a long option position is usually:','Negative (the value erodes with time)',['Positive','Zero','Equal to delta'],'Time decay works against holders.'],
+['M','Gamma measures:','The rate of change of delta as the stock price changes',['The change in volatility','The change in the interest rate','The premium'],'Highest for at-the-money options near expiry.'],
+['D','You wrote 100 call options, each on one share, with a delta of 0.60. To delta-hedge, you should:','Buy 60 shares',['Sell 60 shares','Buy 100 shares','Sell 40 shares'],'Short calls lose when the stock rises; offset with 0.60 × 100 = 60 long shares.'],
+['M','The delta of a call ranges between:','0 and 1',['−1 and 0','−1 and 1','1 and 2'],'A put\'s delta ranges between −1 and 0.'],
+['E','The BSM model was originally developed to price:','European options on non-dividend-paying stocks',['American options with dividends','Bonds','Commodities only'],'Extensions handle dividends.'],
+['D','If an option\'s implied volatility is higher than the analyst\'s forecast of actual volatility, the option appears:','Overpriced (a candidate to sell)',['Underpriced (buy)','Fairly priced','Worthless'],'The market is paying for more volatility than expected.'],
+['M','Rho measures sensitivity to:','Interest rates',['Volatility','Time','Dividends'],'Calls have positive rho; puts negative.'],
+['M','As volatility approaches zero, a European call\'s value approaches:','max(0, S − PV(K))',['Zero always','S','K'],'No uncertainty → only the intrinsic-type value remains.'],
+['D','Per BSM, the call value is the expected PV of receiving the stock minus paying the strike, where N(d₂) is the:','Risk-neutral probability that the call finishes in the money',['Delta','Volatility','Dividend yield'],'C = S·N(d₁) − Ke^(−rT)·N(d₂).'],
+]},
+]});
+
+SUBJECTS.push({
+id:'manecon', name:'ManEcon', code:'AC 4102', full:'Managerial Economics', emoji:'⚖️', color:'#16a085',
+topics:[
+{t:'Limits, Alternatives & Choices', items:3, q:[
+['E','Economics is the study of how people use:','Scarce resources to satisfy unlimited wants',['Unlimited resources to satisfy limited wants','Money only','Government rules only'],'Scarcity forces choices.'],
+['E','The value of the next-best alternative given up is the:','Opportunity cost',['Sunk cost','Marginal revenue','Accounting cost'],'Every choice has one.'],
+['E','Microeconomics focuses on:','Individual units such as households, firms and specific markets',['National output and inflation','Government budgets only','Global trade only'],'Macro = the economy as a whole.'],
+['M','A statement like "The minimum wage SHOULD be raised" is:','Normative economics',['Positive economics','A scientific law','A hypothesis test'],'Positive = what is; normative = what ought to be.'],
+['M','Points INSIDE a production possibilities curve (PPC) represent:','Unemployment or inefficient use of resources',['Unattainable output','Efficient production','Economic growth'],'Outside = unattainable; on the curve = efficient.'],
+['M','A bowed-out (concave) PPC reflects:','The law of increasing opportunity costs',['Constant opportunity costs','No scarcity','Decreasing returns to money'],'Resources aren\'t equally suited to all goods.'],
+['M','Economic growth is shown by a/an:','Outward shift of the PPC',['Movement along the PPC','Inward shift of the PPC','Point inside the PPC'],'More resources or better technology.'],
+['E','"Marginal analysis" compares:','Additional benefits and additional costs of a decision',['Total benefits only','Past costs','Average costs only'],'Do more while MB > MC.'],
+['M','Which is an example of a CAPITAL resource?','A factory machine',['Raw land','A worker\'s labor','Money in a savings account'],'Capital = man-made aids to production. Money is not an economic resource.'],
+['D','You paid ₱1,000 for a non-refundable concert ticket, then get a free invitation to an event you value more. The rational choice considers:','Only the future benefits and costs; the ₱1,000 is a sunk cost',['The ₱1,000 already spent','Going to both','Selling the free invite'],'Sunk costs are irrelevant to forward-looking decisions.'],
+['E','Entrepreneurial ability involves:','Combining resources, making decisions, innovating and bearing risk',['Only supplying land','Only owning money','Working for a fixed wage'],'The fourth factor of production.'],
+['M','The "budget line" shows:','Combinations of two goods a consumer can buy with a given income and prices',['Only the cheapest good','Total utility','Government spending'],'The individual\'s version of the PPC.'],
+['M','If a consumer\'s income rises, the budget line:','Shifts outward, parallel to the original',['Rotates inward','Stays the same','Becomes vertical'],'Price changes rotate the line instead.'],
+['D','A country can produce 100 cars OR 400 bikes. The opportunity cost of 1 car is:','4 bikes',['0.25 bike','100 bikes','400 bikes'],'400 ÷ 100 = 4 bikes per car.'],
+['E','Ceteris paribus means:','Other things being equal',['All variables change together','Prices are fixed by law','The economy is in recession'],'Isolate one variable at a time.'],
+]},
+{t:'Market System & the Circular Flow', items:3, q:[
+['E','In the circular flow model, households SUPPLY:','Resources (land, labor, capital, entrepreneurship) in resource markets',['Goods in product markets','Taxes only','Money to the central bank'],'They demand goods in product markets.'],
+['E','In the circular flow model, businesses BUY resources in the:','Resource (factor) market',['Product market','Stock market only','Foreign market'],'They sell goods in the product market.'],
+['M','A key characteristic of the market system is:','Private property, freedom of enterprise and choice, and self-interest',['Central planning of all output','Government ownership of all resources','No prices'],'Coordinated by prices and markets.'],
+['M','Adam Smith\'s "invisible hand" refers to:','Self-interest guided by competition promoting society\'s welfare',['Government control','Monopoly power','Hidden taxes'],'Markets align private and public interest.'],
+['M','In a command system, the "Five Fundamental Questions" are answered by:','Central planners (government)',['Market prices','Consumers only','Foreign firms'],'In a market system, prices do it.'],
+['E','"Consumer sovereignty" means:','Consumers\' spending decisions determine what goods are produced',['Firms decide what consumers buy','The government sets demand','Consumers set prices directly'],'Dollar (peso) votes.'],
+['M','"Creative destruction" refers to:','New products and methods replacing older ones',['Government demolishing firms','War damage','Pollution'],'Schumpeter\'s idea of innovation.'],
+['M','Money in a market economy primarily serves as a:','Medium of exchange that overcomes the double coincidence of wants of barter',['Source of production','Tax','Type of capital resource'],'It makes specialization practical.'],
+['D','Specialization and division of labor increase output mainly because they:','Let people use their differences in abilities, build skills and save time switching tasks',['Reduce trade','Increase barter','Raise prices'],'Gains from specialization require exchange.'],
+['E','Which question asks how goods will be distributed?','"Who will get the output?"',['"What will be produced?"','"How will it be produced?"','"How will the system promote progress?"'],'Answered by incomes and prices in markets.'],
+['M','In the circular flow, the flow of money from businesses to households is:','Payments for resources: wages, rent, interest and profit',['Consumer spending','Taxes','Government transfers only'],'Households spend it in product markets.'],
+['M','The market system promotes efficiency because firms seek to:','Use the least-cost combination of resources to maximize profit',['Maximize costs','Ignore prices','Produce what the government wants'],'Profit motive → productive efficiency.'],
+['D','The "derived demand" for a resource means demand for it depends on:','Demand for the products it helps produce',['Its own price only','Government policy only','Its supply'],'Demand for bakers derives from demand for bread.'],
+['E','A mixed economy combines:','Elements of both market and command systems',['Barter and money','Only private firms','Only public firms'],'Most real economies are mixed.'],
+['M','A disadvantage of the command system is the:','Coordination problem: difficulty of planning millions of production decisions',['Too much consumer choice','Absence of government','Excessive competition'],'Plus weak incentives.'],
+]},
+{t:'Demand, Supply & Market Equilibrium', items:3, q:[
+['E','The law of demand states that, ceteris paribus:','As price falls, quantity demanded rises',['As price falls, quantity demanded falls','Price and quantity demanded are unrelated','Demand always rises'],'Inverse relationship.'],
+['M','A change in the good\'s OWN price causes a:','Change in quantity demanded (movement along the curve)',['Shift of the demand curve','Change in supply','Shift in tastes'],'Non-price determinants shift the curve.'],
+['M','If the price of coffee rises, demand for tea (a substitute) will:','Increase',['Decrease','Stay the same','Become zero'],'Substitutes: price of one ↑ → demand for the other ↑.'],
+['M','If the price of printers falls, demand for ink cartridges (a complement) will:','Increase',['Decrease','Stay the same','Shift supply'],'Complements move together.'],
+['M','For an INFERIOR good, an increase in income causes demand to:','Decrease',['Increase','Stay the same','Double'],'E.g., instant noodles.'],
+['E','The law of supply states that, ceteris paribus:','As price rises, quantity supplied rises',['As price rises, quantity supplied falls','Supply is fixed','Supply equals demand'],'Direct relationship.'],
+['M','An improvement in production technology will:','Increase supply (shift right)',['Decrease supply','Increase demand','Decrease quantity demanded'],'Lower costs → more supply.'],
+['M','When the price is ABOVE equilibrium, there is a:','Surplus',['Shortage','Equilibrium','Price ceiling'],'Qs > Qd → price tends to fall.'],
+['M','A binding price CEILING (set below equilibrium) causes:','A shortage',['A surplus','No effect','Higher equilibrium price'],'E.g., rent control.'],
+['M','A binding price FLOOR (set above equilibrium) causes:','A surplus',['A shortage','No effect','Lower supply'],'E.g., minimum wage, agricultural support prices.'],
+['D','Demand increases AND supply increases simultaneously. Equilibrium quantity will:','Increase, while the effect on price is indeterminate',['Decrease','Stay the same','Increase, and price surely increases'],'Both push Q up; price effects offset.'],
+['D','Demand decreases and supply increases. Equilibrium price will:','Decrease, while the effect on quantity is indeterminate',['Increase','Stay the same','Decrease, and quantity surely falls'],'Both push P down.'],
+['E','Equilibrium occurs where:','Quantity demanded equals quantity supplied',['Price is highest','Supply is zero','Demand is maximum'],'The market clears.'],
+['M','Expectations of HIGHER future prices tend to:','Increase current demand',['Decrease current demand','Increase current supply','Have no effect'],'Buy now before the price rises.'],
+['D','Qd = 100 − 2P and Qs = 20 + 2P. Equilibrium price and quantity:','P = 20; Q = 60',['P = 30; Q = 40','P = 25; Q = 50','P = 40; Q = 20'],'100 − 2P = 20 + 2P → 4P = 80 → P = 20; Q = 60.'],
+]},
+{t:'Market Failures: Public Goods & Externalities', items:3, q:[
+['E','A public good is:','Non-rival and non-excludable',['Rival and excludable','Rival but non-excludable','Excludable but non-rival'],'E.g., national defense, lighthouses.'],
+['M','The "free-rider problem" arises because people:','Can benefit from a public good without paying for it',['Pay too much for goods','Overconsume private goods','Avoid public goods'],'So private markets under-provide public goods.'],
+['M','A NEGATIVE externality (e.g., pollution) leads the market to:','Overproduce the good relative to the efficient level',['Underproduce','Produce efficiently','Stop production'],'Social cost > private cost.'],
+['M','A POSITIVE externality (e.g., vaccination) leads the market to:','Underproduce the good',['Overproduce','Produce efficiently','Price it too low'],'Social benefit > private benefit.'],
+['M','A Pigouvian (corrective) tax is used to:','Correct a negative externality by raising the producer\'s private cost',['Fund public schools only','Subsidize exports','Correct a positive externality'],'Internalizes the external cost.'],
+['M','A subsidy is an appropriate response to a:','Positive externality',['Negative externality','Public bad','Monopoly'],'Encourages more of a beneficial activity.'],
+['D','The Coase theorem says private bargaining can solve externalities when:','Property rights are clearly defined, few parties are involved and bargaining costs are low',['Government intervenes heavily','There are millions of parties','Property rights are unclear'],'Then the efficient outcome is reached regardless of who holds the rights.'],
+['E','Which is a QUASI-public good?','Highways and education (could be excludable but have large external benefits)',['A cup of coffee','A private car','A cellphone'],'Often provided by government.'],
+['M','A cap-and-trade system controls pollution by:','Setting a total emissions limit and letting firms trade permits',['Banning all pollution','Subsidizing polluters','Taxing consumers only'],'A market for externality rights.'],
+['M','Market failure occurs when:','The market fails to allocate resources efficiently',['A firm goes bankrupt','Prices change','The government taxes a good'],'Externalities, public goods, information failures.'],
+['D','The optimal amount of pollution abatement is where:','Marginal benefit of abatement = marginal cost of abatement',['Pollution is zero','Total cost is zero','Total benefit is maximum'],'Zero pollution is usually too costly.'],
+['M','Asymmetric information in used-car markets (the "lemons problem") may cause:','Good-quality cars to leave the market',['Only good cars to be sold','Prices to rise above value','Perfect information'],'Adverse selection.'],
+['E','Excludability means:','Sellers can keep people who do not pay from getting the benefit',['Everyone benefits','The good is used up','The good is free'],'Private goods are excludable.'],
+['M','Demand for a public good is found by:','Adding vertically the willingness to pay of all consumers at each quantity',['Adding horizontally','Using only one person\'s demand','Using supply only'],'Everyone consumes the same quantity.'],
+['D','A factory dumps waste into a river, harming fishers downstream. Without intervention:','Too much output is produced at too low a price',['Too little output is produced','Output is efficient','The price is too high'],'The external cost is not in the price.'],
+]},
+{t:'Government\'s Role & Government Failure', items:3, q:[
+['E','Government failure occurs when:','Government intervention results in inefficient outcomes',['Markets work perfectly','Firms compete','Taxes are low'],'Intervention can fail too.'],
+['M','"Rent-seeking" refers to:','Using political influence to gain favors such as subsidies or protection',['Paying rent for property','Charging high rent','Seeking new markets'],'It redistributes, not creates, wealth.'],
+['M','The "special-interest effect" means:','Programs benefit a small concentrated group while costs are spread widely',['Everyone benefits equally','Costs are concentrated','Voters are well-informed'],'Small groups lobby effectively.'],
+['M','"Rational ignorance" among voters arises because:','The cost of becoming informed exceeds the expected benefit',['Voters are irrational','Information is free','Voting is compulsory'],'Low stakes per voter.'],
+['M','The principal-agent problem in government means:','Elected officials (agents) may pursue their own interests instead of the voters\' (principals\')',['Voters control all decisions','Officials have no interests','Markets fail'],'Incentives diverge.'],
+['E','Which is a legitimate economic role of government?','Enforcing contracts and protecting property rights',['Setting all prices','Owning all businesses','Eliminating competition'],'Legal framework for markets.'],
+['D','The paradox of voting suggests majority voting may:','Produce inconsistent (intransitive) choices among more than two options',['Always reflect true preferences','Never work','Require unanimity'],'Outcome may depend on the order of votes.'],
+['M','The median-voter model predicts that in a majority vote, the outcome will reflect:','The preference of the voter in the middle',['The richest voter','The government\'s view','The extreme voters'],'Politicians move toward the center.'],
+['M','A "pork-barrel" project is:','A government project benefiting a specific locality, often to win votes',['A national defense program','A tax cut for all','A private investment'],'Example of special-interest spending.'],
+['E','Antitrust (competition) laws aim to:','Promote competition and prevent abuse of monopoly power',['Create monopolies','Raise prices','Reduce consumer choice'],'In the PH: the Philippine Competition Act.'],
+['M','Bureaucratic inefficiency in government arises partly because:','Agencies lack the profit incentive to minimize costs',['They face intense competition','They are always profitable','They have no budget'],'No bottom line.'],
+['D','"Logrolling" refers to:','Legislators trading votes to pass each other\'s favored bills',['Cutting logs','Rolling over debt','Lowering taxes'],'Can pass inefficient projects.'],
+['M','Clear benefits and hidden costs of a program tend to:','Bias government toward approving programs whose costs may exceed benefits',['Ensure efficient programs','Reduce spending','Eliminate taxes'],'Visible benefits win votes.'],
+['E','Government provides public goods because:','Private markets tend to under-provide them due to free riders',['They are always profitable','Firms are prohibited','Consumers do not want them'],'Taxes fund them.'],
+['M','A policy that redistributes income through progressive taxes and transfers addresses:','Equity (fairness) concerns',['Allocative efficiency only','Monopoly power','Externalities only'],'Markets don\'t guarantee a fair distribution.'],
+]},
+{t:'Consumer Behavior: Price Elasticity', items:3, q:[
+['E','Demand is ELASTIC when the absolute price elasticity coefficient is:','Greater than 1',['Less than 1','Equal to 1','Equal to zero'],'Quantity is very responsive.'],
+['M','Price rises from ₱10 to ₱12 and quantity falls from 100 to 80. Midpoint price elasticity:','1.22 (elastic)',['0.82 (inelastic)','1.00 (unit elastic)','2.00'],'%ΔQ = 20/90 = 22.2%; %ΔP = 2/11 = 18.2%; 22.2 ÷ 18.2 = 1.22.'],
+['M','If demand is INELASTIC and price rises, total revenue will:','Increase',['Decrease','Stay the same','Become zero'],'Total revenue test: inelastic → P and TR move together.'],
+['M','If a price cut INCREASES total revenue, demand is:','Elastic',['Inelastic','Unit elastic','Perfectly inelastic'],'P and TR move in opposite directions.'],
+['M','Which good is likely to have the most INELASTIC demand?','Insulin for diabetics',['A particular brand of soda','Luxury cruises','Restaurant meals'],'Necessity with no substitutes.'],
+['E','A determinant that makes demand MORE elastic is:','Many available substitutes',['The good being a necessity','A small share of income','A short time horizon'],'Also luxuries and longer time periods.'],
+['M','Income elasticity of demand is NEGATIVE for:','Inferior goods',['Normal goods','Luxuries','Complements'],'Income ↑ → quantity ↓.'],
+['M','A POSITIVE cross-price elasticity indicates the goods are:','Substitutes',['Complements','Unrelated','Inferior'],'Price of A ↑ → demand for B ↑.'],
+['M','A NEGATIVE cross-price elasticity indicates the goods are:','Complements',['Substitutes','Normal goods','Luxuries'],'Price of A ↑ → demand for B ↓.'],
+['D','A perfectly inelastic demand curve is:','Vertical',['Horizontal','Downward-sloping','Upward-sloping'],'Quantity doesn\'t respond at all.'],
+['D','A tax on a good with INELASTIC demand is borne mostly by:','Consumers',['Producers','Government','Nobody'],'The less elastic side bears more of the tax.'],
+['M','Price elasticity of supply tends to be greater:','The longer the time period for adjustment',['In the immediate market period','For goods that can\'t be stored','When costs rise steeply'],'Firms need time to adjust output.'],
+['E','Along a straight-line demand curve, demand is elastic in the:','Upper (high-price) range',['Lower range','Entire range','Middle point only'],'Elasticity ≠ slope.'],
+['D','Income rises 10% and quantity demanded of a good rises 20%. Income elasticity is 2, so the good is a:','Luxury (normal good with elasticity > 1)',['Inferior good','Necessity','Complement'],'Normal goods: 0–1 = necessity; > 1 = luxury.'],
+['M','Unit elastic demand means a price change:','Leaves total revenue unchanged',['Doubles revenue','Halves revenue','Makes revenue zero'],'Total revenue is maximized at unit elasticity.'],
+]},
+{t:'Utility Maximization', items:3, q:[
+['E','The law of diminishing marginal utility states that:','Additional satisfaction from each extra unit declines as consumption rises',['Total utility always declines','Marginal utility rises','Utility can\'t be measured'],'The third slice of pizza is less exciting than the first.'],
+['M','Total utility is MAXIMIZED when marginal utility is:','Zero',['At its maximum','Negative','Equal to price'],'After that, more units reduce total utility.'],
+['M','The utility-maximizing rule is:','MU of A ÷ price of A = MU of B ÷ price of B',['MU of A = MU of B','Price of A = price of B','Total utility of A = total utility of B'],'Equal marginal utility per peso.'],
+['D','MU of A = 30 (price ₱10) and MU of B = 40 (price ₱20). To increase utility, the consumer should:','Buy more A and less B',['Buy more B and less A','Keep the same choices','Stop buying both'],'MU/P: A = 3, B = 2. A gives more utility per peso.'],
+['M','The "income effect" of a price decrease means:','The consumer\'s real income (purchasing power) rises, allowing more purchases',['The good becomes relatively cheaper than substitutes','Nominal income rises','Taxes fall'],'Distinct from the substitution effect.'],
+['M','The "substitution effect" of a price decrease means:','The good becomes relatively cheaper, so consumers substitute toward it',['Real income rises','The good becomes inferior','Supply increases'],'Explains the downward-sloping demand curve.'],
+['M','The diamond-water paradox is explained by the fact that:','Water has high total utility but low marginal utility; diamonds have high marginal utility',['Diamonds are more useful','Water has no utility','Prices are set by government'],'Price reflects marginal, not total, utility.'],
+['E','Utility refers to:','The want-satisfying power of a good or service',['Its price','Its cost of production','Its usefulness to society only'],'It is subjective.'],
+['D','An indifference curve shows:','Combinations of two goods giving the consumer the same total utility',['Combinations affordable with income','Supply of two goods','Prices of two goods'],'The consumer\'s optimum is where an indifference curve touches the budget line.'],
+['M','The slope of an indifference curve is the:','Marginal rate of substitution (MRS)',['Price ratio','Income elasticity','Marginal cost'],'At the optimum, MRS = Pa ÷ Pb.'],
+['M','Time is a cost of consumption because:','Consuming takes time that could be used to earn income',['Time is free','Goods last forever','Time increases utility'],'The full price includes time cost.'],
+['E','When the price of a good falls, the consumer\'s budget line:','Rotates outward along that good\'s axis',['Shifts parallel inward','Doesn\'t change','Becomes vertical'],'More of that good is affordable.'],
+['D','A consumer has ₱100; X costs ₱10 and Y costs ₱20. Which combination exhausts the budget?','4 X and 3 Y',['5 X and 3 Y','2 X and 5 Y','6 X and 3 Y'],'40 + 60 = ₱100.'],
+['M','Higher indifference curves represent:','Higher levels of utility',['Lower utility','Higher prices','Lower income'],'More is preferred to less.'],
+['M','In-kind gifts often create a "deadweight loss" because:','The recipient may value the gift less than its cost',['Gifts are always valued more','Gifts are taxed','Givers are irrational'],'Cash lets recipients maximize their own utility.'],
+]},
+{t:'Behavioral Economics', items:7, q:[
+['E','Behavioral economics combines insights from economics and:','Psychology',['Physics','Accounting only','Geography'],'Studies systematic departures from "rational" behavior.'],
+['M','Loss aversion means people:','Feel losses more strongly than equal-sized gains',['Prefer losses','Value gains and losses equally','Ignore losses'],'Losses loom about twice as large.'],
+['M','Anchoring occurs when people:','Rely too heavily on an initial piece of information when making decisions',['Ignore all information','Make random choices','Always choose the default'],'E.g., a "was ₱5,000, now ₱2,500" tag.'],
+['M','Framing effects mean that:','The way a choice is presented affects the decision',['Only prices matter','Decisions never change','Presentation is irrelevant'],'"90% survival" vs "10% mortality".'],
+['M','Mental accounting is:','Treating money differently depending on its source or intended use',['Keeping a formal ledger','Ignoring budgets','Spending all income'],'E.g., splurging a bonus but not salary.'],
+['M','The "status quo bias" (endowment-related) leads people to:','Stick with default or current options',['Always switch options','Prefer change','Ignore defaults'],'Opt-out pension plans raise enrollment.'],
+['M','A "nudge" is:','A change in choice architecture that steers behavior without forbidding options or changing incentives much',['A tax','A legal ban','A subsidy of 100%'],'Thaler and Sunstein.'],
+['D','Prospect theory states that people evaluate outcomes:','Relative to a reference point, with loss aversion and diminishing sensitivity',['In terms of final wealth only','Without reference points','Only in terms of gains'],'Kahneman and Tversky.'],
+['M','The endowment effect means people:','Value an item more once they own it',['Value items less after owning them','Never sell items','Value all items equally'],'Willingness to accept > willingness to pay.'],
+['D','In the ultimatum game, responders often reject low but positive offers. This shows:','People care about fairness and will pay to punish unfair behavior',['People are purely self-interested','Money has no value','The proposer always gets 100%'],'Standard theory predicts accepting any positive offer.'],
+['M','Time inconsistency (hyperbolic discounting) explains why people:','Procrastinate and under-save despite planning to do better',['Always save too much','Plan perfectly','Ignore the present'],'Present bias.'],
+['M','Heuristics are:','Mental shortcuts used to make decisions quickly',['Complex optimization models','Government regulations','Financial statements'],'Usually useful but sometimes biased.'],
+['M','The sunk cost fallacy is:','Continuing a project because of past costs already incurred',['Ignoring past costs','Calculating marginal costs','Reducing fixed costs'],'Rational: ignore sunk costs.'],
+['D','"Overconfidence" in investing typically leads to:','Excessive trading and underestimating risk',['Too little trading','Perfect diversification','Avoiding the stock market'],'Investors overrate their own skill.'],
+['E','The dictator game typically shows that people:','Often give some money away even when not required',['Always keep everything','Always split 50/50','Refuse to play'],'Evidence of altruism and fairness norms.'],
+]},
+{t:'Businesses & the Costs of Production', items:7, q:[
+['E','Economic costs include:','Both explicit and implicit costs',['Only explicit costs','Only implicit costs','Only taxes'],'Implicit = opportunity cost of self-owned resources.'],
+['M','Revenue ₱1,000,000; explicit costs ₱700,000; owner\'s forgone salary ₱200,000. Economic profit:','₱100,000',['₱300,000','₱1,000,000','(₱100,000)'],'Accounting profit 300,000 − implicit 200,000 = ₱100,000.'],
+['M','Normal profit is:','The minimum return needed to keep the entrepreneur in the business (an implicit cost)',['Zero accounting profit','Excess profit','Monopoly profit'],'Economic profit = 0 means normal profit is earned.'],
+['E','The short run is a period in which:','At least one input (like plant size) is fixed',['All inputs are variable','No production occurs','Prices are fixed'],'Long run: all inputs variable.'],
+['M','The law of diminishing returns states that as more of a variable input is added to a fixed input:','Marginal product eventually declines',['Marginal product always rises','Total product falls immediately','Average cost falls forever'],'Short-run phenomenon.'],
+['M','TFC = ₱100; at Q = 10, TVC = ₱200. Average total cost:','₱30',['₱20','₱10','₱300'],'TC = 300 ÷ 10 = ₱30 (AFC 10 + AVC 20).'],
+['M','Total cost rises from ₱300 to ₱340 when output rises from 10 to 11 units. Marginal cost:','₱40',['₱30.91','₱340','₱34'],'MC = ΔTC ÷ ΔQ.'],
+['M','Average fixed cost (AFC) as output increases:','Continually declines',['Rises','Stays constant','Is U-shaped'],'Spreading the overhead.'],
+['D','The marginal cost curve intersects the ATC and AVC curves:','At their minimum points',['At their maximum points','Never','At zero output'],'If MC < average, the average falls; if MC > average, it rises.'],
+['M','Economies of scale exist when:','Long-run average total cost falls as output expands',['LRATC rises with output','Fixed costs rise','Marginal product falls'],'Specialization, efficient capital and so on.'],
+['M','Diseconomies of scale are often caused by:','Management and coordination difficulties in very large firms',['Labor specialization','Better technology','Bulk purchasing'],'Bureaucracy.'],
+['D','Minimum efficient scale (MES) is:','The lowest output at which long-run average cost is minimized',['The maximum output','The output where profit is zero','The output where MC is highest'],'It shapes industry structure.'],
+['E','Which is a FIXED cost?','Rent on a factory lease',['Raw materials','Hourly wages of production workers','Electricity for machines'],'Doesn\'t vary with output.'],
+['M','When marginal product is rising, marginal cost is:','Falling',['Rising','Constant','Zero'],'MC and MP are mirror images.'],
+['D','Sunk costs should be ignored in short-run decisions because:','They are unrecoverable and do not change with the decision',['They are always small','They are tax-deductible','They are variable'],'Only marginal costs and benefits matter.'],
+]},
+{t:'Pure Competition in the Short Run', items:7, q:[
+['E','A purely competitive firm is a:','Price taker',['Price maker','Monopolist','Cartel member'],'Many sellers, standardized product.'],
+['E','The demand curve facing a purely competitive firm is:','Perfectly elastic (horizontal) at the market price',['Downward-sloping','Vertical','Upward-sloping'],'It can sell any quantity at the market price.'],
+['M','For a purely competitive firm, price equals:','Marginal revenue and average revenue',['Marginal cost always','Average total cost always','Total revenue'],'P = MR = AR.'],
+['M','A firm maximizes profit (or minimizes loss) where:','MR = MC',['TR is largest','ATC is lowest','Price is highest'],'For a competitive firm, P = MC.'],
+['D','P = ₱20; Q = 100; ATC = ₱15. Economic profit:','₱500',['₱2,000','₱1,500','₱5'],'(20 − 15) × 100.'],
+['D','P = ₱12; AVC = ₱10; ATC = ₱15 at the profit-maximizing output. In the short run, the firm should:','Continue producing, since P > AVC, to minimize its loss',['Shut down','Raise its price','Double output'],'It covers variable costs and part of fixed costs.'],
+['M','A firm should SHUT DOWN in the short run if price falls below:','Minimum average variable cost',['Minimum ATC','Marginal revenue','Average fixed cost'],'Shutting down limits the loss to fixed costs.'],
+['M','The short-run supply curve of a competitive firm is:','The portion of its MC curve above minimum AVC',['Its ATC curve','Its AFC curve','Its demand curve'],'Each price maps to the output where P = MC.'],
+['E','Which is a characteristic of pure competition?','Free entry and exit',['A few large firms','Differentiated products','Barriers to entry'],'Many firms, standardized products, no control over price.'],
+['M','If P = MC = ₱8 and ATC = ₱8 at that output, the firm is earning:','Normal profit (zero economic profit)',['Economic profit','An economic loss','Monopoly profit'],'Break-even point.'],
+['D','P = ₱10; Q = 50; ATC = ₱12; AVC = ₱9. If the firm operates, its loss is:','₱100',['₱150','₱50','₱600'],'(10 − 12) × 50 = −₱100. Shutting down would lose TFC = (12 − 9) × 50 = ₱150, so it should operate.'],
+['M','The short-run industry supply curve is the:','Horizontal sum of individual firms\' supply curves',['Vertical sum','Average of firms\' costs','Demand curve'],'Add up quantities at each price.'],
+['E','A rise in market demand causes a competitive firm to:','Produce more as the market price rises',['Produce less','Raise its price above the market','Exit'],'Move up the MC curve.'],
+['M','Total revenue for a competitive firm selling 200 units at ₱15 each:','₱3,000',['₱215','₱1,500','₱13.33'],'P × Q.'],
+['D','In the short run, a competitive firm earning economic profits will:','Continue earning them until new firms enter in the long run',['Lose them immediately','Raise its price','Shut down'],'Entry takes time.'],
+]},
+{t:'Pure Competition in the Long Run', items:7, q:[
+['E','In long-run equilibrium, a purely competitive firm earns:','Zero economic profit (normal profit)',['Positive economic profit','Economic losses','Monopoly profit'],'Entry and exit erase profits and losses.'],
+['M','Economic profits in a competitive industry attract new firms, causing:','Market supply to increase and price to fall',['Supply to decrease','Price to rise','Demand to fall'],'Until profits = 0.'],
+['M','Economic losses cause firms to exit, which leads to:','Supply decreasing and price rising',['Supply increasing','Price falling','No change'],'Back to normal profit.'],
+['M','In long-run equilibrium under pure competition, P equals:','MC and minimum ATC',['Maximum ATC','AFC','Zero'],'P = MC = min ATC.'],
+['D','P = minimum ATC indicates:','Productive efficiency',['Allocative inefficiency','Monopoly power','Excess capacity'],'Lowest possible cost per unit.'],
+['D','P = MC indicates:','Allocative efficiency',['Productive inefficiency','Price discrimination','Deadweight loss'],'Resources go to their most-valued uses.'],
+['M','A constant-cost industry has a long-run supply curve that is:','Horizontal (perfectly elastic)',['Upward-sloping','Downward-sloping','Vertical'],'Entry doesn\'t change resource prices.'],
+['M','An increasing-cost industry has a long-run supply curve that is:','Upward-sloping',['Horizontal','Downward-sloping','Vertical'],'Expansion bids up resource prices.'],
+['M','A decreasing-cost industry has a long-run supply curve that is:','Downward-sloping',['Upward-sloping','Horizontal','Vertical'],'Expansion lowers input costs (e.g., economies in supplier industries).'],
+['E','The long run in pure competition allows firms to:','Enter or exit the industry',['Only change price','Only change labor','Do nothing'],'All inputs are variable.'],
+['D','Consumer surplus plus producer surplus is maximized in pure competition because:','Output is at the level where MB (demand) = MC (supply)',['Prices are highest','Output is smallest','Firms earn profits'],'No deadweight loss.'],
+['M','"Creative destruction" in competitive markets refers to:','Innovation that displaces old products and firms',['Firms destroying competitors illegally','Government breaking up firms','Natural disasters'],'Dynamic competition.'],
+['E','Why can\'t a competitive firm earn economic profit in the long run?','Free entry drives the price down to minimum ATC',['Government taxes all profit','Demand always falls','Costs always rise'],'No barriers.'],
+['M','After a permanent increase in demand in a constant-cost industry, the long-run price:','Returns to its original level, with more firms and output',['Rises permanently','Falls permanently','Becomes zero'],'Supply expands until P = min ATC again.'],
+['D','Which statement about long-run pure competition is FALSE?','Firms operate with excess capacity',['P = MC','P = minimum ATC','Economic profit = 0'],'Excess capacity is a feature of monopolistic competition.'],
+]},
+{t:'Pure Monopoly', items:7, q:[
+['E','A pure monopoly is a market with:','A single seller of a product with no close substitutes',['Many sellers','Two sellers','Many buyers and sellers of identical products'],'High barriers to entry.'],
+['M','Which is a barrier to entry?','Patents, licenses and economies of scale',['Free entry','Many small firms','Low startup costs'],'Barriers protect monopoly profits.'],
+['M','For a monopolist, marginal revenue is:','Less than price',['Equal to price','Greater than price','Always zero'],'To sell more, it must cut the price on ALL units.'],
+['M','A monopolist maximizes profit by producing where:','MR = MC, and charging the price on the demand curve for that quantity',['P = MC','P = ATC','Demand is inelastic'],'Then read the price off demand.'],
+['D','A profit-maximizing monopolist will never operate on the:','Inelastic portion of its demand curve',['Elastic portion','Unit-elastic point','Upper portion'],'There MR is negative, so it can\'t equal a positive MC.'],
+['M','Compared with pure competition, a monopoly results in:','Higher price and lower output',['Lower price and higher output','The same price and output','Zero profit'],'Plus a deadweight loss.'],
+['M','A natural monopoly exists when:','Economies of scale allow one firm to supply the market at a lower cost than several firms',['A government bans competition','Products are differentiated','There are many sellers'],'E.g., electricity distribution, water.'],
+['D','Price discrimination requires that the seller:','Has monopoly power, can segregate buyers by elasticity, and can prevent resale',['Sells identical goods at identical prices','Is a price taker','Has perfectly elastic demand'],'E.g., student discounts, movie ticket pricing.'],
+['M','Under price discrimination, the higher price is charged to the group with:','More INELASTIC demand',['More elastic demand','Lower income always','Perfectly elastic demand'],'Less price-sensitive buyers pay more.'],
+['D','The "socially optimal" price for a regulated natural monopoly is where:','P = MC',['P = ATC','MR = MC','P = AFC'],'It may require a subsidy because P = MC can be below ATC.'],
+['M','The "fair-return" price for a regulated monopoly is where:','P = ATC',['P = MC','MR = MC','P = 0'],'The firm earns normal profit.'],
+['E','A monopolist\'s demand curve is:','The downward-sloping market demand curve',['Perfectly elastic','Vertical','Upward-sloping'],'The firm IS the industry.'],
+['M','X-inefficiency in monopoly refers to:','Producing at a higher cost than necessary due to lack of competitive pressure',['Producing too much','Charging too low a price','Excessive innovation'],'Slack management.'],
+['D','Q = 10 units: MR = MC = ₱50; demand price = ₱80; ATC = ₱60. Monopoly profit:','₱200',['₱300','₱500','₱800'],'(80 − 60) × 10.'],
+['M','A monopolist CAN incur losses in the short run if:','Price is below ATC at the profit-maximizing output',['MR = MC','It has barriers to entry','Demand is elastic'],'Monopoly does not guarantee profit.'],
+]},
+{t:'Monopolistic Competition', items:7, q:[
+['E','Monopolistic competition is characterized by:','Many firms selling differentiated products with easy entry',['One firm','A few dominant firms','Identical products'],'E.g., restaurants, salons, clothing.'],
+['M','Firms in monopolistic competition face a demand curve that is:','Downward-sloping and relatively elastic',['Perfectly elastic','Perfectly inelastic','Upward-sloping'],'Some price control, but many substitutes.'],
+['M','In the long run, monopolistically competitive firms earn:','Zero economic profit (normal profit)',['Large economic profits','Persistent losses','Monopoly profits'],'Easy entry erodes profits.'],
+['D','In long-run equilibrium, a monopolistically competitive firm\'s price is:','Equal to ATC but above minimum ATC (excess capacity)',['Equal to minimum ATC','Below ATC','Equal to MC'],'Tangency of demand and ATC to the left of the minimum.'],
+['M','"Excess capacity" in monopolistic competition means:','Firms produce less than the output that minimizes ATC',['Firms produce too much','Firms have no fixed costs','Firms are allocatively efficient'],'Too many firms, each under-utilized.'],
+['M','Product differentiation can be based on:','Quality, services, location, brand names and packaging',['Only price','Only government rules','Nothing'],'Non-price competition.'],
+['E','Advertising in monopolistic competition is aimed at:','Increasing demand and making it less elastic',['Making demand perfectly elastic','Reducing demand','Eliminating competition legally'],'Builds brand loyalty.'],
+['M','Monopolistic competition is NOT allocatively efficient because:','P > MC',['P = MC','P = minimum ATC','Firms earn zero profit'],'Consumers value extra units more than they cost.'],
+['D','Which is a benefit of monopolistic competition despite its inefficiencies?','Product variety and consumer choice',['Lowest possible prices','Perfect efficiency','No advertising costs'],'The cost of variety is excess capacity.'],
+['M','Short-run profit maximization for a monopolistically competitive firm occurs where:','MR = MC',['P = MC','P = min ATC','TR = TC'],'Same rule as all firms.'],
+['E','Which industry best illustrates monopolistic competition?','Local coffee shops',['Electricity distribution','Wheat farming','Commercial aircraft'],'Many differentiated sellers.'],
+['M','When firms in monopolistic competition earn short-run profits:','New firms enter, reducing each firm\'s demand until profits disappear',['Profits persist forever','Firms exit','Prices rise'],'Demand shifts left and becomes more elastic.'],
+['D','Compared with pure competition in the long run, monopolistic competition has:','Higher price and lower output per firm',['Lower price and higher output','The same price and output','Higher output and higher price'],'Due to the downward-sloping demand curve.'],
+['M','Concentration ratios in monopolistically competitive industries are generally:','Low',['Very high','Equal to 100%','Undefined'],'Many small firms.'],
+['E','Which is a form of NON-PRICE competition?','Improving product quality and customer service',['Cutting prices','Raising taxes','Price fixing'],'Common in monopolistic competition.'],
+]},
+{t:'Oligopoly & Strategic Behavior', items:7, q:[
+['E','An oligopoly is a market dominated by:','A few large firms',['One firm','Many small firms','No firms'],'Mutual interdependence is key.'],
+['E','"Mutual interdependence" in oligopoly means:','Each firm\'s decisions affect, and depend on, rivals\' reactions',['Firms ignore rivals','Firms are price takers','Firms merge'],'Strategic behavior.'],
+['M','Industry market shares are 40%, 30%, 20% and 10%. The Herfindahl-Hirschman Index:','3,000',['100','2,500','1,000'],'40² + 30² + 20² + 10² = 1,600 + 900 + 400 + 100.'],
+['M','The kinked demand curve model explains:','Price rigidity (sticky prices) in oligopoly',['Perfect competition','Monopoly pricing','Price discrimination'],'Rivals match price cuts but ignore increases.'],
+['D','In the kinked demand model, the gap in the MR curve means:','MC can change within a range without changing price or output',['Price changes constantly','Output is zero','Demand is perfectly elastic'],'That\'s why prices are sticky.'],
+['M','A cartel is:','A formal agreement among firms to fix prices or output',['A single monopoly firm','A government agency','A type of tax'],'E.g., OPEC; illegal in many countries.'],
+['D','Cartels tend to be unstable because:','Each member has an incentive to cheat by producing more than its quota',['Members always cooperate','Demand is perfectly inelastic','Profits are low'],'A prisoner\'s dilemma.'],
+['M','A Nash equilibrium is a situation in which:','Each player\'s strategy is the best response to the others\' strategies',['Everyone cooperates fully','One player wins everything','Prices are zero'],'No one gains by unilaterally changing strategy.'],
+['M','A dominant strategy is:','A strategy that is best regardless of what the rival does',['A strategy that is never chosen','Always the cooperative strategy','The rival\'s best strategy'],'If both have one, the outcome is predictable.'],
+['D','In a prisoner\'s dilemma, the Nash equilibrium is typically:','Both players choosing the non-cooperative strategy, leaving both worse off than if they cooperated',['Both cooperating','One cooperating','No equilibrium exists'],'Individual rationality leads to collective inefficiency.'],
+['M','Price leadership in oligopoly occurs when:','A dominant firm sets the price and others follow',['Each firm sets prices independently','The government sets prices','Prices are fixed by contract'],'Tacit collusion.'],
+['M','Barriers to entry in oligopoly include:','Economies of scale, high capital requirements and patents',['Easy entry','Small capital needs','Free licenses'],'They keep the number of firms small.'],
+['E','Which industry is typically oligopolistic?','Telecommunications',['Street food vending','Rice farming','Sari-sari stores'],'A few large firms dominate.'],
+['M','A credible threat in a sequential game is one that:','The player would actually find it in their interest to carry out',['Is never executed','Is always bluffing','Costs nothing'],'Use backward induction.'],
+['D','The four-firm concentration ratio is:','The percentage of industry sales accounted for by the four largest firms',['The sum of squared shares','The number of firms','The industry\'s profit margin'],'A high ratio (e.g., > 40%) suggests oligopoly.'],
+]},
+]});
+
+
+</script>
+<script>
+(function(){
+'use strict';
+// ---------- storage (safe) ----------
+const KEY='depa-arcade-v1';
+let S={xp:0,best:{},missed:{},mastered:{},bestCombo:0,answered:0,correct:0};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+// ---------- helpers ----------
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const DIFF={E:{label:'🟢 Warm-up · Easy',xp:10},M:{label:'🟡 Brain-flex · Moderate',xp:20},D:{label:'🔴 Boss Card · Difficult',xp:30}};
+const LEVELS=['Freshie','Ledger Learner','Journal Juggler','T-Account Tamer','Trial Balance Titan','Adjusting Ace','Closing Champion','Audit Avenger','Board Exam Boss','CPA Legend'];
+function level(xp){const lv=Math.floor(Math.sqrt(xp/60));const cur=60*lv*lv,nxt=60*(lv+1)*(lv+1);return{lv:lv+1,name:LEVELS[Math.min(lv,LEVELS.length-1)],pct:Math.round(100*(xp-cur)/(nxt-cur)),toNext:nxt-xp};}
+const GOOD=['Nailed it! 🎯','Ka-ching! 💰','Debit… CREDIT! ✅','Balanced like a trial balance ⚖️','Topnotcher energy 🏆','Sakto! 🙌','Your future SGV partner is proud 😎','Big brain move 🧠','Clean as a reconciled bank statement ✨','Galing! 🔥'];
+const BAD=['Oops! Plot twist 😅','Not quite: let\'s fix that 🔧','Close, but no cigar 🚬','Audit finding! 🔎','That one\'s a trap 🪤','Hala! Review time 📚','Material misstatement detected 🚨','Unadjusted entry 😬'];
+const COMBO=['','','🔥 2x streak!','🔥🔥 3x on fire!','⚡ 4x unstoppable!','🚀 5x ROCKET MODE!','👑 6x LEGENDARY!'];
+
+// build index of all questions with ids
+const ALL=[];
+SUBJECTS.forEach((s,si)=>s.topics.forEach((t,ti)=>t.q.forEach((q,qi)=>{ALL.push({id:s.id+'|'+ti+'|'+qi,si,ti,s,t,d:q[0],q:q[1],a:q[2],w:q[3],why:q[4]});})));
+const byId={};ALL.forEach(x=>byId[x.id]=x);
+
+// ---------- stats header ----------
+function renderStats(){
+  const L=level(S.xp);const acc=S.answered?Math.round(100*S.correct/S.answered):0;
+  const missedN=Object.keys(S.missed).length;
+  $('#stats').innerHTML=
+   `<span class="pill" title="Level">⭐ Lv ${L.lv} · ${esc(L.name)} <span class="lvlbar"><i style="width:${L.pct}%"></i></span></span>`+
+   `<span class="pill" title="Total XP">💎 ${S.xp.toLocaleString()} XP</span>`+
+   `<span class="pill" title="Accuracy">🎯 ${acc}%</span>`+
+   `<span class="pill" title="Best streak">🔥 Best ${S.bestCombo}</span>`+
+   `<span class="pill" title="Cards to review">📌 ${missedN} to review</span>`;
+}
+
+// ---------- screens ----------
+let view={name:'home'};
+function go(v){view=v;window.scrollTo(0,0);render();}
+function render(){renderStats();({home,subject,quiz,result})[view.name]();}
+
+function topicStats(si,ti){
+  const s=SUBJECTS[si],t=s.topics[ti];const ids=t.q.map((_,qi)=>s.id+'|'+ti+'|'+qi);
+  const mastered=ids.filter(i=>S.mastered[i]).length;const missed=ids.filter(i=>S.missed[i]).length;
+  return{total:ids.length,mastered,missed,best:S.best[s.id+'|'+ti]};
+}
+function subjStats(si){let tot=0,m=0;SUBJECTS[si].topics.forEach((_,ti)=>{const x=topicStats(si,ti);tot+=x.total;m+=x.mastered;});return{tot,m,pct:tot?Math.round(100*m/tot):0};}
+
+function home(){
+  const totalQ=ALL.length;const mastered=Object.keys(S.mastered).length;
+  const L=level(S.xp);
+  const tip=pick(['Tip: press 1–4 (or A–D) to answer and Enter for the next card.','Tip: "Review Missed" only serves cards you got wrong. Clear them all!','Tip: Boss Rush mixes every topic in a subject, just like the real exam.','Tip: Heavier test-map topics are marked 🔥. Prioritize them.']);
+  let h=`<div class="hero"><div class="mascot">🦉</div><div style="flex:1;min-width:220px">
+    <p><b>Kumusta, future CPA!</b> ${S.answered?`You've answered <b>${S.answered}</b> cards and mastered <b>${mastered}</b> of <b>${totalQ}</b>.`:`There are <b>${totalQ}</b> cards waiting, split by topic straight from your test maps.`}</p>
+    <p>${esc(tip)}</p></div>
+    <div class="row"><button class="btn warn" id="mixall">🎲 Surprise Me (20 mixed)</button>
+    <button class="btn ghost" id="revall" ${Object.keys(S.missed).length?'':'disabled'}>📌 Review all missed (${Object.keys(S.missed).length})</button></div></div>`;
+  h+=`<div class="grid">`;
+  SUBJECTS.forEach((s,si)=>{const st=subjStats(si);const nq=s.topics.reduce((a,t)=>a+t.q.length,0);
+    h+=`<button class="subj" data-si="${si}"><span class="stripe" style="background:${s.color}"></span><div class="em">${s.emoji}</div>
+    <h3>${esc(s.name)}</h3><div class="code">${esc(s.code)} · ${esc(s.full)}</div>
+    <div class="bar"><i style="width:${st.pct}%;background:${s.color}"></i></div>
+    <div class="meta"><span>${s.topics.length} topics · ${nq} cards</span><span>${st.pct}% mastered</span></div></button>`;});
+  h+=`</div>`;
+  $('#app').innerHTML=h;
+  document.querySelectorAll('.subj').forEach(b=>b.onclick=()=>go({name:'subject',si:+b.dataset.si}));
+  $('#mixall').onclick=()=>startQuiz(shuffle(ALL).slice(0,20).map(x=>x.id),'🎲 Surprise Mix',null);
+  $('#revall').onclick=()=>startQuiz(shuffle(Object.keys(S.missed).filter(i=>byId[i])),'📌 All Missed Cards',null);
+}
+
+function subject(){
+  const si=view.si,s=SUBJECTS[si];const maxItems=Math.max(...s.topics.map(t=>t.items||0));
+  const subjIds=ALL.filter(x=>x.si===si).map(x=>x.id);const missedIds=subjIds.filter(i=>S.missed[i]);
+  let h=`<div class="crumbs"><a id="back">← All subjects</a></div>
+  <div class="hero"><div class="mascot">${s.emoji}</div><div style="flex:1;min-width:220px"><h2 style="margin:0">${esc(s.name)} <span style="font-weight:500;color:var(--muted);font-size:15px">${esc(s.code)} · ${esc(s.full)}</span></h2>
+  <p>Each deck is one topic from your test map. The badge shows how many items that topic gets on the actual exam.</p></div></div>
+  <div class="modes"><button class="btn warn" id="boss">⚔️ Boss Rush: 25 mixed ${esc(s.name)} cards</button>
+  <button class="btn ghost" id="revs" ${missedIds.length?'':'disabled'}>📌 Review missed (${missedIds.length})</button></div>
+  <div class="legend">🔥 = high-weight topic on the test map · ⭐ = best score on that deck</div><div class="topics">`;
+  s.topics.forEach((t,ti)=>{const st=topicStats(si,ti);const hot=t.items&&t.items>=Math.max(5,maxItems*0.5);
+    const stars=st.best==null?'☆☆☆':(st.best>=90?'★★★':st.best>=75?'★★☆':st.best>=50?'★☆☆':'☆☆☆');
+    h+=`<div class="topic"><div class="num" style="background:${s.color}">${ti+1}</div>
+    <div class="info"><b>${esc(t.t)}</b><div class="sub">
+      <span class="badge ${hot?'hot':''}">${hot?'🔥 ':''}${t.items||'?'} exam item${t.items==1?'':'s'}</span>
+      <span>${st.total} cards</span><span>✅ ${st.mastered} mastered</span>${st.missed?`<span style="color:var(--bad)">📌 ${st.missed} to review</span>`:''}
+      <span class="stars" title="Best score">${stars}${st.best!=null?` <span style="color:var(--muted)">(${st.best}%)</span>`:''}</span></div></div>
+    <div class="row"><button class="btn sm" data-play="${ti}">▶ Play deck</button>${st.missed?`<button class="btn sm ghost" data-rev="${ti}">Review ${st.missed}</button>`:''}</div></div>`;});
+  h+=`</div>`;
+  $('#app').innerHTML=h;
+  $('#back').onclick=()=>go({name:'home'});
+  $('#boss').onclick=()=>startQuiz(shuffle(subjIds).slice(0,25),'⚔️ '+s.name+' Boss Rush',{si});
+  $('#revs').onclick=()=>startQuiz(shuffle(missedIds),'📌 '+s.name+' Missed Cards',{si});
+  document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const ti=+b.dataset.play;startQuiz(shuffle(s.topics[ti].q.map((_,qi)=>s.id+'|'+ti+'|'+qi)),s.topics[ti].t,{si,ti});});
+  document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const ti=+b.dataset.rev;startQuiz(shuffle(s.topics[ti].q.map((_,qi)=>s.id+'|'+ti+'|'+qi).filter(i=>S.missed[i])),s.topics[ti].t+' · Review',{si,ti,review:true});});
+}
+
+// ---------- quiz ----------
+let Q=null;
+function startQuiz(ids,title,ctx){
+  if(!ids.length){toast('Nothing to review here. Nice work! 🎉');return;}
+  Q={ids,title,ctx:ctx||{},i:0,score:0,combo:0,maxCombo:0,xp:0,log:[],answered:false,order:null};
+  go({name:'quiz'});
+}
+function quiz(){
+  const x=byId[Q.ids[Q.i]];
+  if(!Q.order){Q.order=shuffle([{t:x.a,ok:true}].concat(x.w.map(t=>({t,ok:false}))));}
+  const keys='ABCDE';
+  const pct=Math.round(100*Q.i/Q.ids.length);
+  let h=`<div class="crumbs"><a id="quit">✕ Quit</a> · ${esc(Q.title)} <span style="color:var(--muted)">(${esc(x.s.name)} · ${esc(x.t.t)})</span></div>
+  <div class="qtop"><b>Card ${Q.i+1} / ${Q.ids.length}</b><div class="progress"><i style="width:${pct}%"></i></div>
+  <span class="combo ${Q.combo>=2?'on':''}" id="combo">${Q.combo>=2?(COMBO[Math.min(Q.combo,6)]):'Streak 0'}</span><span class="pill">✅ ${Q.score}</span></div>
+  <div class="card" id="card"><span class="diff ${x.d}">${DIFF[x.d].label} · +${DIFF[x.d].xp} XP</span>
+  <div class="qtext">${esc(x.q)}</div><div class="opts">`;
+  Q.order.forEach((o,k)=>{h+=`<button class="opt" data-k="${k}"><span class="key">${keys[k]}</span><span>${esc(o.t)}</span><span class="tag"></span></button>`;});
+  h+=`</div><div class="verdict" id="verdict"></div>
+  <div class="foot"><span class="hint">Keys: 1–4 or A–D to answer · Enter = next</span><button class="btn" id="next" disabled>Next card →</button></div></div>`;
+  $('#app').innerHTML=h;
+  $('#quit').onclick=()=>{if(Q.i>0&&!confirm('Quit this deck? Your progress on answered cards is saved.'))return;finishOrBack(true);};
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  $('#next').onclick=next;
+}
+function answer(k){
+  if(Q.answered)return;Q.answered=true;
+  const x=byId[Q.ids[Q.i]];const chosen=Q.order[k];const ok=chosen.ok;
+  const btns=document.querySelectorAll('.opt');
+  btns.forEach((b,j)=>{b.disabled=true;const o=Q.order[j];
+    if(o.ok){b.classList.add('right');b.querySelector('.tag').textContent=j===k?'✓ CORRECT':'✓ Right answer';}
+    else if(j===k){b.classList.add('wrong');b.querySelector('.tag').textContent='✗ WRONG';}
+    else b.classList.add('dim');});
+  S.answered++;
+  const v=$('#verdict');const card=$('#card');
+  if(ok){
+    Q.score++;Q.combo++;Q.maxCombo=Math.max(Q.maxCombo,Q.combo);S.correct++;
+    const mult=Q.combo>=5?2:Q.combo>=3?1.5:1;const gain=Math.round(DIFF[x.d].xp*mult);Q.xp+=gain;S.xp+=gain;
+    S.bestCombo=Math.max(S.bestCombo,Q.combo);S.mastered[x.id]=1;delete S.missed[x.id];
+    v.className='verdict good show';
+    v.innerHTML=`<h4>✅ ${esc(pick(GOOD))} <span style="font-weight:600;color:var(--good)">+${gain} XP${mult>1?` (${mult}x streak bonus)`:''}</span></h4><div class="why"><b>Why:</b> ${esc(x.why)}</div>`;
+    card.classList.add('pop');floatXP('+'+gain,btns[k]);confetti(Q.combo>=3?120:50);
+  }else{
+    Q.combo=0;S.missed[x.id]=1;delete S.mastered[x.id];
+    v.className='verdict bad show';
+    v.innerHTML=`<h4>❌ WRONG: ${esc(pick(BAD))}</h4><p class="ans">You picked: <s>${esc(chosen.t)}</s><br><b style="color:var(--good)">Correct answer: ${esc(x.a)}</b></p><div class="why"><b>Why:</b> ${esc(x.why)}</div>`;
+    card.classList.add('shake');
+  }
+  Q.log.push({id:x.id,ok,chose:chosen.t});
+  const c=$('#combo');c.className='combo '+(Q.combo>=2?'on':'');c.textContent=Q.combo>=2?COMBO[Math.min(Q.combo,6)]:'Streak 0';
+  save();renderStats();
+  const nb=$('#next');nb.disabled=false;nb.textContent=Q.i+1>=Q.ids.length?'See results 🏁':'Next card →';nb.focus();
+}
+function next(){if(!Q.answered)return;Q.i++;Q.answered=false;Q.order=null;if(Q.i>=Q.ids.length){finishOrBack(false);}else render();}
+function finishOrBack(quit){
+  if(Q.log.length===0){go(Q.ctx.si!=null?{name:'subject',si:Q.ctx.si}:{name:'home'});return;}
+  const pct=Math.round(100*Q.score/Q.log.length);
+  if(!quit&&Q.ctx.ti!=null&&!Q.ctx.review){const k=SUBJECTS[Q.ctx.si].id+'|'+Q.ctx.ti;S.best[k]=Math.max(S.best[k]||0,pct);save();}
+  go({name:'result',pct});
+}
+function result(){
+  const pct=view.pct;const n=Q.log.length;
+  const tier=pct>=90?['🏆','Board Exam Topnotcher!','You could teach this topic.']:pct>=75?['🎓','Passer! CPA material.','Solid. Polish the misses below and you\'re golden.']:pct>=50?['💪','Almost there!','Half the battle is won. Review the misses, then replay.']:['📚','Review mode activated','No worries: every wrong card below now has its answer. Read them, then run "Retry missed".'];
+  const misses=Q.log.filter(l=>!l.ok);
+  let h=`<div class="card result"><div class="big">${tier[0]}</div><h2>${tier[1]}</h2><p style="color:var(--muted);margin:4px 0 10px">${esc(tier[2])}</p>
+  <div class="scorering" style="color:${pct>=75?'var(--good)':pct>=50?'#c98a00':'var(--bad)'}">${Q.score} / ${n} · ${pct}%</div>
+  <p style="margin:8px 0">💎 +${Q.xp} XP · 🔥 Best streak this round: ${Q.maxCombo}</p>
+  <div class="row" style="justify-content:center;margin-top:12px">
+   ${misses.length?`<button class="btn warn" id="rm">🔁 Retry the ${misses.length} I missed</button>`:''}
+   <button class="btn" id="ra">↻ Replay deck</button><button class="btn ghost" id="bk">← Back</button></div>`;
+  if(misses.length){h+=`<div class="misslist"><h3 style="margin:10px 0 0">❌ Cards you missed, with the right answers</h3>`;
+    misses.forEach(m=>{const x=byId[m.id];h+=`<div class="miss"><div class="q">${esc(x.q)}</div><div class="you">✗ Your answer: ${esc(m.chose)}</div><div class="ok">✓ Correct: ${esc(x.a)}</div><div class="w">💡 ${esc(x.why)}</div></div>`;});
+    h+=`</div>`;}
+  else h+=`<p style="margin-top:16px;font-weight:700">Perfect run. No mistakes! 🎉</p>`;
+  h+=`</div>`;
+  $('#app').innerHTML=h;
+  if(pct>=75)confetti(220);
+  const back=()=>go(Q.ctx.si!=null?{name:'subject',si:Q.ctx.si}:{name:'home'});
+  $('#bk').onclick=back;
+  $('#ra').onclick=()=>startQuiz(shuffle(Q.ids),Q.title,Q.ctx);
+  if($('#rm'))$('#rm').onclick=()=>startQuiz(shuffle(misses.map(m=>m.id)),Q.title+' · Missed',Object.assign({},Q.ctx,{review:true}));
+}
+
+// ---------- keyboard ----------
+document.addEventListener('keydown',e=>{
+  if(view.name!=='quiz'||!Q)return;
+  const k=e.key.toUpperCase();const map={'1':0,'2':1,'3':2,'4':3,'5':4,A:0,B:1,C:2,D:3,E:4};
+  if(!Q.answered&&k in map&&map[k]<Q.order.length){e.preventDefault();answer(map[k]);}
+  else if(Q.answered&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next();}
+});
+
+// ---------- fx ----------
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+function floatXP(t,el){if(!el)return;const r=el.getBoundingClientRect();const d=document.createElement('div');d.className='xpfloat';d.textContent=t;d.style.left=(r.right-80)+'px';d.style.top=(r.top)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1000);}
+const cv=document.getElementById('confetti'),cx=cv.getContext('2d');let parts=[],raf=null;
+function confetti(n){if(!cx)return;cv.width=innerWidth;cv.height=innerHeight;const cols=['#ff7a59','#5b4bdb','#f2a900','#1f9d55','#e84393','#00a8ff'];
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*0.35,vx:(Math.random()-.5)*12,vy:-Math.random()*11-3,s:Math.random()*7+4,c:pick(cols),r:Math.random()*6,vr:(Math.random()-.5)*.3,life:90+Math.random()*40});
+  if(!raf)loop();}
+function loop(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.vx*=.99;p.r+=p.vr;p.life--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.globalAlpha=Math.max(0,Math.min(1,p.life/40));cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  parts=parts.filter(p=>p.life>0&&p.y<cv.height+20);if(parts.length)raf=requestAnimationFrame(loop);else{raf=null;cx.clearRect(0,0,cv.width,cv.height);}}
+
+render();
+})();
+
+</script>
+</body>
+</html>
